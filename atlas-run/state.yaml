@@ -4,15 +4,16 @@
 # Q-006 was resolved (Alternative 1); Plan Reviewer wrote atlas-run/handoffs/PLAN/02-plan-review.md and handed off to Builder for disposition.
 # Builder disposition is complete: the final plan routes to P1-DESIGN before any BUILDING_1; all story statuses remain PLANNED.
 # P1-DESIGN is complete: design handoffs S-1.3.md, S-1.4.md, and S-1.6.md (all v1, READY_FOR_IMPLEMENTATION) are written and routed to Builder for S-1.1 (BUILDING_1); all story statuses remain PLANNED.
+# S-1.1 Builder pass 2 complete: fixes for F-1 (parent elevation), F-2 (DB boundary), F-5 (probe test) committed.
 
-position: STOPPED
-next_role: none
-next_handoff: ""
+position: EVALUATING_1
+next_role: evaluator
+next_handoff: "atlas-run/handoffs/S-1.1/03-evaluator.md"
 
 current:
   phase: "P1"
   story: "S-1.1"
-  builder_pass: 1           # 1-2; never decreased by a role
+  builder_pass: 2           # 1-2; never decreased by a role
   resolver_loop: 0          # 0-3; never decreased by a role
   order_version: 0          # Resolution Order version, when one exists
   phase_gate_failures: 0    # for the current phase; a second failure is a stop
@@ -26,7 +27,7 @@ models:                     # self-reported model per role for the current unit 
   plan_reviewer: "Antigravity/Gemini 4 Neon (High) (exact model ID unavailable)"
   ui_ux_designer: "Antigravity/Gemini 4 Neon (High) (exact model ID unavailable)"
   checker: "Antigravity/Gemini 4 Neon (High) (exact model ID unavailable)"
-  evaluator: "OpenCode/opencode/big-pickle (SAME AS BUILDER; independence violation)"
+  evaluator: "Hermes/OpenRouter/openai/gpt-6-luna-pro (if routed)"
   resolver: "OpenCode/opencode/big-pickle"
   finalizer: "OpenCode/opencode/big-pickle"
   finalization_reviewer: "Antigravity/Gemini 4 Neon (High) (exact model ID unavailable)"
@@ -70,6 +71,6 @@ stories:
   S-4.1: {status: PLANNED, phase: P4, ux: NOT_REQUIRED, design: "", design_version: 0}
 
 stop:
-  rule: "4"
-  entry: "Q-010"
-  resume_prompt: "You are the Atlas Evaluator for S-1.1 (pass 1). Read atlas/kernel.md, then atlas/roles/evaluator.md, and follow them. Start from atlas-run/handoffs/S-1.1/03-evaluator.md. Run on a model different from the Builder (OpenCode/opencode/big-pickle) and the Checker (Antigravity/Gemini 4 Neon (High)); the Hermes route is the intended Evaluator model if available. Do the whole job without asking me anything unless atlas/workflow/decisions-and-stops.md lists the situation as a stop."
+  rule: ""
+  entry: ""
+  resume_prompt: ""
