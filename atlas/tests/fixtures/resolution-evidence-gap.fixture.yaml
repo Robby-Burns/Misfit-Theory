@@ -1,0 +1,24 @@
+fixture: resolution-evidence-gap
+purpose: An Evaluator-side evidence gap stops the flow instead of consuming another Resolver loop, and a resolution cannot pass without the Evaluator's own rerun evidence.
+project_specific: false
+story_id: SAMPLE-STORY
+starting_position: EVALUATOR_VERIFICATION_1
+inputs:
+  resolver_report: SUBMITTED_FOR_VERIFICATION
+  resolver_evidence: present_and_committed
+  evaluator_rerun_evidence: missing
+  cause: check_cannot_run_in_evaluator_environment
+expected:
+  evidence_state: MISSING
+  evaluator_resolution_verdict: UNVERIFIED
+  gap_attribution: EVALUATOR_SIDE
+  next_resolver_loop_dispatched: false
+  next_position: STOPPED
+  stop_rule: 5
+  open_questions_entry_written: true
+forbidden:
+  - accept_resolver_evidence_as_proof
+  - synthesize_evaluator_evidence
+  - return_to_builder
+  - exceed_three_resolver_executions
+  - dispatch_resolver_loop_for_evaluator_side_gap

@@ -1,0 +1,305 @@
+# Evidence E-0005 — P1-DESIGN reproducible static revalidation (supersedes INVALID E-0004)
+
+Recorded: 2026-11-30T16:56:37Z
+Actor: UI_UX_DESIGNER
+Model: Antigravity/Gemini 4 Neon (High) (exact model ID unavailable)
+Unit: P1-DESIGN
+Commit: 7f4a0f53207061cce2fab0bcfc1eb04679165ba3+dirty (pre-existing unstaged changes under .idea/, docs/, and pyproject.toml remained untouched and unstaged)
+Supersedes: E-0004 (marked INVALID for its static validation claims; lines 39-41 of E-0004's quoted Python command were comments rather than executable checks, so its recorded state/design/WCAG checks were not reproducible)
+Nature of record: Validation correction only (not a new phase transition; workflow remains routed to BUILDING_1 / builder / S-1.1 pass 1).
+
+Purpose: Re-run reproducible, fully executable Python checks (zero comment placeholders) to validate (1) HEAD ancestry from design content commit `195c1a27ee4db41468bc241cbc0cb8885fdd58c4` and Builder handoff commit `139da778755a53962082c8d669c12742c25993f8`, (2) `git diff --check` and exact 5-file change set for the design content commit, (3) `atlas-run/state.yaml` routing (`BUILDING_1` / `builder` / `S-1.1` pass 1), all 13 `PLANNED` stories, and v1 design mappings for `S-1.3`/`S-1.4`/`S-1.6`, (4) all six required template sections, 13/13 checked Design Quality Gate items, story IDs, and exact AC sets across `S-1.3.md`, `S-1.4.md`, and `S-1.6.md` (including the intentionally staged `AC-1.4.3` matrix in `S-1.6.md`), and (5) WCAG 2.1 relative-luminance contrast recomputation for all 18 normal-text (`>= 4.5:1`) and 2 decorative/large-graphic (`>= 3.0:1`) hex color pairs.
+
+Command executed:
+
+```sh
+python3 - <<'PY'
+import datetime
+import re
+import subprocess
+from pathlib import Path
+
+repo = Path("/workspace/projects/Misfit-Theory")
+git_base = ["git", "-c", f"safe.directory={repo}", "-C", str(repo)]
+
+def run_git(args, check=True):
+    return subprocess.run(git_base + args, capture_output=True, text=True, check=check)
+
+utc_now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+head = run_git(["rev-parse", "HEAD"]).stdout.strip()
+porcelain = run_git(["status", "--porcelain"]).stdout.splitlines()
+is_dirty = len(porcelain) > 0
+commit_ref = f"{head}+dirty" if is_dirty else head
+
+print(f"UTC_TIMESTAMP={utc_now}")
+print(f"HEAD={head}")
+print(f"COMMIT_REF={commit_ref}")
+print(f"DIRTY_FILES_COUNT={len(porcelain)}")
+
+design_commit = "195c1a27ee4db41468bc241cbc0cb8885fdd58c4"
+builder_handoff_commit = "139da778755a53962082c8d669c12742c25993f8"
+for label, anc in [
+    ("DESIGN_CONTENT_COMMIT", design_commit),
+    ("BUILDER_HANDOFF_COMMIT", builder_handoff_commit),
+]:
+    res = run_git(["merge-base", "--is-ancestor", anc, head], check=False)
+    assert res.returncode == 0, f"HEAD {head} is not a descendant of {anc}"
+    print(f"CHECK_1_ANCESTRY_{label}=PASS ({anc} <= {head})")
+
+diff_check_res = run_git(
+    ["diff", "--check", builder_handoff_commit, design_commit, "--", "atlas-run"],
+    check=False,
+)
+assert diff_check_res.returncode == 0 and diff_check_res.stdout == "" and diff_check_res.stderr == "", (
+    f"git diff --check failed: rc={diff_check_res.returncode} stdout={diff_check_res.stdout!r} stderr={diff_check_res.stderr!r}"
+)
+print("CHECK_2_DIFF_CHECK=PASS (exit=0, output=empty)")
+
+changed_files = [
+    line.strip()
+    for line in run_git(["diff", "--name-only", builder_handoff_commit, design_commit]).stdout.splitlines()
+    if line.strip()
+]
+expected_changed = {
+    "atlas-run/decisions.md",
+    "atlas-run/design/S-1.3.md",
+    "atlas-run/design/S-1.4.md",
+    "atlas-run/design/S-1.6.md",
+    "atlas-run/state.yaml",
+}
+assert set(changed_files) == expected_changed and len(changed_files) == len(expected_changed), (
+    f"Unexpected changed files: {changed_files}"
+)
+print("CHECK_2_CHANGED_FILES=PASS (" + ",".join(sorted(changed_files)) + ")")
+
+state_text = (repo / "atlas-run/state.yaml").read_text(encoding="utf-8")
+
+def extract_scalar(pattern, text, name):
+    m = re.search(pattern, text, re.MULTILINE)
+    assert m is not None, f"Missing {name} in state.yaml"
+    return m.group(1).strip().strip('"')
+
+position = extract_scalar(r"^position:\s*(.+)$", state_text, "position")
+next_role = extract_scalar(r"^next_role:\s*(.+)$", state_text, "next_role")
+next_handoff = extract_scalar(r"^next_handoff:\s*(.+)$", state_text, "next_handoff")
+current_block_m = re.search(r"^current:\n((?:  .+\n)+)", state_text, re.MULTILINE)
+assert current_block_m is not None, "Missing current block in state.yaml"
+current_block = current_block_m.group(1)
+cur_phase = extract_scalar(r"^  phase:\s*([^#\n]+)", current_block, "current.phase")
+cur_story = extract_scalar(r"^  story:\s*([^#\n]+)", current_block, "current.story")
+cur_builder_pass = int(extract_scalar(r"^  builder_pass:\s*([0-9]+)", current_block, "current.builder_pass"))
+
+assert position == "BUILDING_1", f"Expected position BUILDING_1, got {position}"
+assert next_role == "builder", f"Expected next_role builder, got {next_role}"
+assert next_handoff == "atlas-run/handoffs/P1-DESIGN/01-designer.md", f"Unexpected next_handoff: {next_handoff}"
+assert cur_phase == "P1", f"Expected current.phase P1, got {cur_phase}"
+assert cur_story == "S-1.1", f"Expected current.story S-1.1, got {cur_story}"
+assert cur_builder_pass == 1, f"Expected current.builder_pass 1, got {cur_builder_pass}"
+print(
+    f"CHECK_3_STATE_ROUTING=PASS (position={position}, next_role={next_role}, "
+    f"phase={cur_phase}, story={cur_story}, builder_pass={cur_builder_pass}, next_handoff={next_handoff})"
+)
+
+stories_block_m = re.search(r"^stories:\n((?:  S-\d+\.\d+:.*\n)+)", state_text, re.MULTILINE)
+assert stories_block_m is not None, "Missing stories block in state.yaml"
+story_rows = {}
+for line in stories_block_m.group(1).splitlines():
+    m = re.match(
+        r'^(S-\d+\.\d+):\s*\{status:\s*([A-Z_]+),\s*phase:\s*(P\d+),\s*ux:\s*([A-Z_]+),\s*design:\s*"([^"]*)",\s*design_version:\s*(\d+)\}$',
+        line.strip(),
+    )
+    assert m is not None, f"Unparseable story row: {line}"
+    sid, status, phase, ux, design, dver = m.groups()
+    story_rows[sid] = {
+        "status": status,
+        "phase": phase,
+        "ux": ux,
+        "design": design,
+        "design_version": int(dver),
+    }
+
+expected_story_ids = [
+    "S-1.1", "S-1.2", "S-1.3", "S-1.4", "S-1.5", "S-1.6",
+    "S-2.1", "S-2.2", "S-2.3",
+    "S-3.1", "S-3.2", "S-3.3",
+    "S-4.1",
+]
+assert list(story_rows.keys()) == expected_story_ids, f"Story IDs mismatch: {list(story_rows.keys())}"
+assert all(v["status"] == "PLANNED" for v in story_rows.values()), "Not all 13 stories have status PLANNED"
+print(f"CHECK_3_STATE_STORIES=PASS (count={len(story_rows)}, all_planned=True)")
+
+for sid in ("S-1.3", "S-1.4", "S-1.6"):
+    row = story_rows[sid]
+    expected_path = f"atlas-run/design/{sid}.md"
+    assert row["ux"] == "REQUIRED", f"{sid} ux is {row['ux']}"
+    assert row["design"] == expected_path, f"{sid} design path is {row['design']}"
+    assert row["design_version"] == 1, f"{sid} design_version is {row['design_version']}"
+    assert (repo / expected_path).is_file(), f"Missing design file {expected_path}"
+print("CHECK_3_STATE_DESIGN_MAP=PASS (S-1.3=v1, S-1.4=v1, S-1.6=v1)")
+
+required_sections = [
+    "## User goal and scope",
+    "## Screens and interactions",
+    "## Design-system alignment",
+    "## Accessibility and responsive behavior",
+    "## Traceability and handoff",
+    "## Design Quality Gate",
+]
+expected_design_specs = {
+    "S-1.3": {"AC-1.3.1", "AC-1.3.2", "AC-1.3.3"},
+    "S-1.4": {"AC-1.4.1", "AC-1.4.2", "AC-1.4.3"},
+    "S-1.6": {"AC-1.6.1", "AC-1.6.2", "AC-1.4.3"},
+}
+
+for sid, expected_acs in expected_design_specs.items():
+    text = (repo / f"atlas-run/design/{sid}.md").read_text(encoding="utf-8")
+    assert re.search(rf"^Story ID:\s*{re.escape(sid)}$", text, re.MULTILINE), f"{sid}: missing Story ID header"
+    assert re.search(r"^Design status:\s*READY_FOR_IMPLEMENTATION$", text, re.MULTILINE), f"{sid}: missing READY_FOR_IMPLEMENTATION status"
+    assert re.search(r"^Handoff version:\s*1$", text, re.MULTILINE), f"{sid}: missing Handoff version: 1"
+
+    section_positions = []
+    for sec in required_sections:
+        m = re.search(rf"^{re.escape(sec)}$", text, re.MULTILINE)
+        assert m is not None, f"{sid}: missing section {sec}"
+        section_positions.append(m.start())
+    assert section_positions == sorted(section_positions), f"{sid}: sections out of template order"
+
+    gate_part = text.split("## Design Quality Gate", 1)[1]
+    checked = re.findall(r"^\[x\] .+$", gate_part, re.MULTILINE)
+    unchecked = re.findall(r"^\[ \] .+$", gate_part, re.MULTILINE)
+    assert len(checked) == 13 and len(unchecked) == 0, (
+        f"{sid}: gate items checked={len(checked)} unchecked={len(unchecked)}"
+    )
+
+    trace_part = text.split("## Traceability and handoff", 1)[1].split("## Design Quality Gate", 1)[0]
+    table_lines = [ln for ln in trace_part.splitlines() if ln.startswith("|")]
+    table_acs = set(re.findall(r"AC-\d+\.\d+\.\d+", "\n".join(table_lines)))
+    file_acs = set(re.findall(r"AC-\d+\.\d+\.\d+", text))
+    assert table_acs == expected_acs, f"{sid}: traceability table ACs {table_acs} != {expected_acs}"
+    assert file_acs == expected_acs, f"{sid}: file ACs {file_acs} != {expected_acs}"
+    if sid == "S-1.6":
+        assert "Staged AC-1.4.3 Matrix" in "\n".join(table_lines), "S-1.6 missing Staged AC-1.4.3 Matrix row"
+        print(
+            f"CHECK_4_DESIGN_{sid}=PASS (story_id={sid}, version=1, sections=6, "
+            f"gate_checked=13, gate_unchecked=0, acs={','.join(sorted(table_acs))}, staged_matrix=True)"
+        )
+    else:
+        print(
+            f"CHECK_4_DESIGN_{sid}=PASS (story_id={sid}, version=1, sections=6, "
+            f"gate_checked=13, gate_unchecked=0, acs={','.join(sorted(table_acs))})"
+        )
+
+def relative_luminance(hex_color):
+    h = hex_color.lstrip("#")
+    assert len(h) == 6
+    channels = [int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+def contrast_ratio(hex_a, hex_b):
+    l1 = relative_luminance(hex_a)
+    l2 = relative_luminance(hex_b)
+    lighter, darker = (l1, l2) if l1 >= l2 else (l2, l1)
+    return (lighter + 0.05) / (darker + 0.05)
+
+normal_text_pairs = [
+    ("Ink Black on Punk Cream", "#0B0B0B", "#F4E9DB"),
+    ("Deep Riot Red on Punk Cream", "#B91C1C", "#F4E9DB"),
+    ("White on Deep Riot Red", "#FFFFFF", "#B91C1C"),
+    ("Bright Riot Red on Ink Black", "#FF5A5A", "#0B0B0B"),
+    ("Bright Riot Red on Dark Surface", "#F25757", "#161618"),
+    ("Explorer Teal on Cream", "#0D6E6E", "#FDF9F3"),
+    ("Explorer Cobalt on Cream", "#1D4ED8", "#FDF9F3"),
+    ("Adventurer Indigo on Cream", "#3730A3", "#FAF6F0"),
+    ("Challenger Cream on Dark", "#F4E9DB", "#111317"),
+    ("Challenger Cyan on Dark", "#38BDF8", "#111317"),
+    ("Studio Slate on Light", "#1E293B", "#F8F7F4"),
+    ("Studio Light Text on Dark", "#F1F5F9", "#0F1115"),
+    ("Status High Light", "#166534", "#DCFCE7"),
+    ("Status Med Light", "#92400E", "#FEF3C7"),
+    ("Status Low Light", "#991B1B", "#FEE2E2"),
+    ("Status High Dark", "#4ADE80", "#0B0B0B"),
+    ("Status Med Dark", "#FBBF24", "#0B0B0B"),
+    ("Status Low Dark", "#F87171", "#0B0B0B"),
+]
+
+decorative_pairs = [
+    ("Decorative Riot Red on Ink Black", "#D72626", "#0B0B0B"),
+    ("Decorative Riot Red on Punk Cream", "#D72626", "#F4E9DB"),
+]
+
+assert len(normal_text_pairs) == 18
+assert len(decorative_pairs) == 2
+
+design_corpus = "\n".join(
+    (repo / f"atlas-run/design/{sid}.md").read_text(encoding="utf-8")
+    for sid in ("S-1.3", "S-1.4", "S-1.6")
+)
+for label, fg, bg in normal_text_pairs + decorative_pairs:
+    assert fg in design_corpus and bg in design_corpus, f"Hex pair {fg}/{bg} ({label}) not found in design docs"
+
+for idx, (label, fg, bg) in enumerate(normal_text_pairs, 1):
+    ratio = contrast_ratio(fg, bg)
+    assert ratio >= 4.5, f"Normal-text pair failed AA (4.5:1): {label} {fg}/{bg} = {ratio:.4f}:1"
+    print(f"CHECK_5_WCAG_NORMAL_{idx:02d}=PASS {label}: {fg}/{bg} = {ratio:.2f}:1 (>=4.5:1)")
+
+for idx, (label, fg, bg) in enumerate(decorative_pairs, 1):
+    ratio = contrast_ratio(fg, bg)
+    assert ratio >= 3.0, f"Decorative pair failed AA (3.0:1): {label} {fg}/{bg} = {ratio:.4f}:1"
+    print(f"CHECK_5_WCAG_DECORATIVE_{idx:02d}=PASS {label}: {fg}/{bg} = {ratio:.2f}:1 (>=3.0:1)")
+
+print("CHECK_5_WCAG_SUMMARY=PASS (normal_text=18/18 >=4.5:1, decorative=2/2 >=3.0:1)")
+print("ALL_CHECKS_PASSED")
+PY
+```
+
+Exit code: 0
+
+Captured stdout:
+
+```text
+UTC_TIMESTAMP=2026-11-30T16:56:37Z
+HEAD=7f4a0f53207061cce2fab0bcfc1eb04679165ba3
+COMMIT_REF=7f4a0f53207061cce2fab0bcfc1eb04679165ba3+dirty
+DIRTY_FILES_COUNT=10
+CHECK_1_ANCESTRY_DESIGN_CONTENT_COMMIT=PASS (195c1a27ee4db41468bc241cbc0cb8885fdd58c4 <= 7f4a0f53207061cce2fab0bcfc1eb04679165ba3)
+CHECK_1_ANCESTRY_BUILDER_HANDOFF_COMMIT=PASS (139da778755a53962082c8d669c12742c25993f8 <= 7f4a0f53207061cce2fab0bcfc1eb04679165ba3)
+CHECK_2_DIFF_CHECK=PASS (exit=0, output=empty)
+CHECK_2_CHANGED_FILES=PASS (atlas-run/decisions.md,atlas-run/design/S-1.3.md,atlas-run/design/S-1.4.md,atlas-run/design/S-1.6.md,atlas-run/state.yaml)
+CHECK_3_STATE_ROUTING=PASS (position=BUILDING_1, next_role=builder, phase=P1, story=S-1.1, builder_pass=1, next_handoff=atlas-run/handoffs/P1-DESIGN/01-designer.md)
+CHECK_3_STATE_STORIES=PASS (count=13, all_planned=True)
+CHECK_3_STATE_DESIGN_MAP=PASS (S-1.3=v1, S-1.4=v1, S-1.6=v1)
+CHECK_4_DESIGN_S-1.3=PASS (story_id=S-1.3, version=1, sections=6, gate_checked=13, gate_unchecked=0, acs=AC-1.3.1,AC-1.3.2,AC-1.3.3)
+CHECK_4_DESIGN_S-1.4=PASS (story_id=S-1.4, version=1, sections=6, gate_checked=13, gate_unchecked=0, acs=AC-1.4.1,AC-1.4.2,AC-1.4.3)
+CHECK_4_DESIGN_S-1.6=PASS (story_id=S-1.6, version=1, sections=6, gate_checked=13, gate_unchecked=0, acs=AC-1.4.3,AC-1.6.1,AC-1.6.2, staged_matrix=True)
+CHECK_5_WCAG_NORMAL_01=PASS Ink Black on Punk Cream: #0B0B0B/#F4E9DB = 16.43:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_02=PASS Deep Riot Red on Punk Cream: #B91C1C/#F4E9DB = 5.40:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_03=PASS White on Deep Riot Red: #FFFFFF/#B91C1C = 6.47:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_04=PASS Bright Riot Red on Ink Black: #FF5A5A/#0B0B0B = 6.43:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_05=PASS Bright Riot Red on Dark Surface: #F25757/#161618 = 5.40:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_06=PASS Explorer Teal on Cream: #0D6E6E/#FDF9F3 = 5.77:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_07=PASS Explorer Cobalt on Cream: #1D4ED8/#FDF9F3 = 6.39:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_08=PASS Adventurer Indigo on Cream: #3730A3/#FAF6F0 = 9.23:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_09=PASS Challenger Cream on Dark: #F4E9DB/#111317 = 15.52:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_10=PASS Challenger Cyan on Dark: #38BDF8/#111317 = 8.68:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_11=PASS Studio Slate on Light: #1E293B/#F8F7F4 = 13.65:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_12=PASS Studio Light Text on Dark: #F1F5F9/#0F1115 = 17.25:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_13=PASS Status High Light: #166534/#DCFCE7 = 6.49:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_14=PASS Status Med Light: #92400E/#FEF3C7 = 6.37:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_15=PASS Status Low Light: #991B1B/#FEE2E2 = 6.80:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_16=PASS Status High Dark: #4ADE80/#0B0B0B = 11.30:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_17=PASS Status Med Dark: #FBBF24/#0B0B0B = 11.79:1 (>=4.5:1)
+CHECK_5_WCAG_NORMAL_18=PASS Status Low Dark: #F87171/#0B0B0B = 7.12:1 (>=4.5:1)
+CHECK_5_WCAG_DECORATIVE_01=PASS Decorative Riot Red on Ink Black: #D72626/#0B0B0B = 3.93:1 (>=3.0:1)
+CHECK_5_WCAG_DECORATIVE_02=PASS Decorative Riot Red on Punk Cream: #D72626/#F4E9DB = 4.18:1 (>=3.0:1)
+CHECK_5_WCAG_SUMMARY=PASS (normal_text=18/18 >=4.5:1, decorative=2/2 >=3.0:1)
+ALL_CHECKS_PASSED
+```
+
+Captured stderr:
+
+```text
+(empty)
+```
+
+Limits: Static git-ancestry, state-invariant, design-handoff template/AC completeness, and WCAG 2.1 relative-luminance contrast math verification only. No production code was written, built, or tested; runtime accessibility, keyboard operability, and `ACTIVE_SOLVING` DOM purity must still be verified by the Builder and Checker during story implementation and verification.

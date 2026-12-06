@@ -1,0 +1,96 @@
+# Atlas run state. The index of where the flow is; the handoff files are the record.
+# Every role updates this file as its last action before writing its handoff.
+# Builder plan and evidence (E-0001) were committed by Hermes.
+# Q-006 was resolved (Alternative 1); Plan Reviewer wrote atlas-run/handoffs/PLAN/02-plan-review.md and handed off to Builder for disposition.
+# Builder disposition is complete: the final plan routes to P1-DESIGN before any BUILDING_1; all story statuses remain PLANNED.
+# P1-DESIGN is complete: design handoffs S-1.3.md, S-1.4.md, and S-1.6.md (all v1, READY_FOR_IMPLEMENTATION) are written and routed to Builder for S-1.1 (BUILDING_1); all story statuses remain PLANNED.
+
+position: BUILDING_1
+next_role: builder
+next_handoff: 'atlas-run/handoffs/P1-DESIGN/01-designer.md'
+
+current:
+  phase: 'P1'
+  story: 'S-1.1'
+  builder_pass: 1 # 1-2; never decreased by a role
+  resolver_loop: 0 # 0-3; never decreased by a role
+  order_version: 0 # Resolution Order version, when one exists
+  phase_gate_failures: 0 # for the current phase; a second failure is a stop
+
+settings:
+  plan_review: 'ON'
+  pause_at_phase_gate: 'OFF'
+
+models: # self-reported model per role for the current unit (independence check)
+  builder: 'OpenCode/opencode/big-pickle'
+  plan_reviewer: 'Antigravity/Gemini 4 Neon (High) (exact model ID unavailable)'
+  ui_ux_designer: 'Antigravity/Gemini 4 Neon (High) (exact model ID unavailable)'
+  checker: 'Antigravity/Gemini 4 Neon (High) (exact model ID unavailable)'
+  evaluator: 'Hermes/OpenRouter/openai/gpt-6-luna-pro (if routed)'
+  resolver: 'OpenCode/opencode/big-pickle'
+  finalizer: 'OpenCode/opencode/big-pickle'
+  finalization_reviewer: 'Antigravity/Gemini 4 Neon (High) (exact model ID unavailable)'
+
+model_assignment_notes:
+  exact_strings:
+    builder: 'Builder/OpenCode/opencode/big-pickle'
+    plan_reviewer: 'Plan Reviewer/Antigravity/Gemini 4 Neon (High), exact model ID unavailable'
+    ui_ux_designer: 'UI/UX Designer/Antigravity/Gemini 4 Neon (High), exact model ID unavailable'
+    checker: 'Checker/Antigravity/Gemini 4 Neon (High), exact model ID unavailable'
+    evaluator: 'Evaluator/Hermes/OpenRouter/openai/gpt-6-luna-pro if routed'
+    resolver: 'Resolver/OpenCode/opencode/big-pickle'
+    finalizer: 'Finalizer/OpenCode/opencode/big-pickle'
+    finalization_reviewer: 'Finalization Reviewer/Antigravity/Gemini 4 Neon (High), exact model ID unavailable'
+  evaluator_routing: 'Conditional: use the Hermes OpenRouter route if available; do not substitute the Builder or Checker model for a judging role.'
+  antigravity_model_id: "Endpoint and display name 'Gemini 4 Neon (High)' are verified; exact provider model ID unavailable. Not a stop: the reported judging model is distinct from OpenCode/opencode/big-pickle, so verify independence using the actual reported provider/display model name."
+
+provider_cost_metadata:
+  OpenCode: 'Provider cost metadata is 0 (metadata only; no broader pricing claim).'
+  Antigravity: 'Price unknown; free quota unknown. Never call Antigravity free.'
+
+phases:
+  P1: { status: PLANNED, stories: [S-1.1, S-1.2, S-1.3, S-1.4, S-1.5, S-1.6] }
+  P2: { status: PLANNED, stories: [S-2.1, S-2.2, S-2.3] }
+  P3: { status: PLANNED, stories: [S-3.1, S-3.2, S-3.3] }
+  P4: { status: PLANNED, stories: [S-4.1] }
+
+stories:
+  S-1.1: { status: PLANNED, phase: P1, ux: NOT_REQUIRED, design: '', design_version: 0 }
+  S-1.2: { status: PLANNED, phase: P1, ux: NOT_REQUIRED, design: '', design_version: 0 }
+  S-1.3:
+    {
+      status: PLANNED,
+      phase: P1,
+      ux: REQUIRED,
+      design: 'atlas-run/design/S-1.3.md',
+      design_version: 1,
+    }
+  S-1.4:
+    {
+      status: PLANNED,
+      phase: P1,
+      ux: REQUIRED,
+      design: 'atlas-run/design/S-1.4.md',
+      design_version: 1,
+    }
+  S-1.5: { status: PLANNED, phase: P1, ux: NOT_REQUIRED, design: '', design_version: 0 }
+  S-1.6:
+    {
+      status: PLANNED,
+      phase: P1,
+      ux: REQUIRED,
+      design: 'atlas-run/design/S-1.6.md',
+      design_version: 1,
+    }
+  S-2.1: { status: PLANNED, phase: P2, ux: REQUIRED, design: '', design_version: 0 }
+  S-2.2: { status: PLANNED, phase: P2, ux: REQUIRED, design: '', design_version: 0 }
+  S-2.3: { status: PLANNED, phase: P2, ux: REQUIRED, design: '', design_version: 0 }
+  S-3.1: { status: PLANNED, phase: P3, ux: REQUIRED, design: '', design_version: 0 }
+  S-3.2: { status: PLANNED, phase: P3, ux: REQUIRED, design: '', design_version: 0 }
+  S-3.3: { status: PLANNED, phase: P3, ux: REQUIRED, design: '', design_version: 0 }
+  S-4.1: { status: PLANNED, phase: P4, ux: NOT_REQUIRED, design: '', design_version: 0 }
+
+stop:
+  rule: ''
+  entry: ''
+  resume_prompt: ''

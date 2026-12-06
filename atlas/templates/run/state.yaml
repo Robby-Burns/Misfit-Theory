@@ -1,0 +1,36 @@
+# Atlas run state. The index of where the flow is; the handoff files are the record.
+# Every role updates this file as its last action before writing its handoff.
+
+position: PLANNING # see atlas/workflow/contracts.md (Workflow position)
+next_role: builder # builder | plan_reviewer | ui_ux_designer | checker | evaluator | resolver | finalizer | finalization_reviewer | none
+next_handoff: '' # path of the handoff the next role starts from
+
+current:
+  phase: '' # e.g. P1
+  story: '' # e.g. S-01, or P1-GATE-FIX
+  builder_pass: 0 # 1-2; never decreased by a role
+  resolver_loop: 0 # 0-3; never decreased by a role
+  order_version: 0 # Resolution Order version, when one exists
+  phase_gate_failures: 0 # for the current phase; a second failure is a stop
+
+settings:
+  plan_review: 'ON' # ON | OFF
+  pause_at_phase_gate: 'OFF' # OFF | ON
+
+models: # self-reported model per role for the current unit (independence check)
+  builder: ''
+  plan_reviewer: ''
+  ui_ux_designer: ''
+  checker: ''
+  evaluator: ''
+  resolver: ''
+  finalizer: ''
+  finalization_reviewer: ''
+
+phases: {} # P1: {status: PLANNED | IN_PROGRESS | PASSED, stories: [S-01, S-02]}
+stories: {} # S-01: {status: PLANNED | IN_PROGRESS | STORY_VERIFIED | STOPPED, phase: P1, ux: REQUIRED | NOT_REQUIRED, design: "", design_version: 0}
+
+stop: # filled only when position is STOPPED
+  rule: '' # 1-6 from atlas/workflow/decisions-and-stops.md
+  entry: '' # Q-<nnn> in open-questions.md
+  resume_prompt: ''

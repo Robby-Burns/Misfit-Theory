@@ -1,0 +1,69 @@
+# Evidence E-0006 — Q-007 worker/runtime capability probe and local harness setup
+
+Recorded: 2026-11-30T19:55:42Z
+Actor: BUILDER (Hermes coordinator execution)
+Model: Hermes/OpenRouter/openai/gpt-6-luna-pro
+Unit: S-1.1 / Q-007
+Commit: d3771574cf9e4f1b8eb4a81077975cbd70c7197f+dirty
+
+Purpose: Establish actual worker and coordinator capabilities before S-1.1 implementation. No live services, external databases, secrets, or .env files were accessed. Both worker probes were read-only except for a temporary repository-root write/read/delete probe, which each worker confirmed absent afterward. No source/Atlas file was changed by either worker. Hermes installed test tools only under ignored repository-local `.cache/`.
+
+## OpenCode worker probe
+
+HTTP transport: `POST $OPENCODE_BASE_URL/session?directory=/workspace/projects/Misfit-Theory`, then `POST /session/{id}/message?directory=...`; session `ses_dd1ffda16ffeUpzzx6RynNPldw`; HTTP 200. Exact self-reported model/provider: `big-pickle`, model ID `opencode/big-pickle`, provider `opencode`.
+
+Worker environment: `PWD=/workspace/projects/Misfit-Theory`; `PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`; `uid=0(root)`; Linux aarch64; `/bin/sh -> BusyBox ash`.
+
+Probe commands included `command -v` and version checks for git, node, npm, python3, pip/pip3, psql, postgres, initdb, pg_ctl, chromium, chromium-browser, google-chrome, playwright, and npx. All were unavailable (command/version exit 127; `not found`). Bounded searches found no corresponding binaries or PostgreSQL/Node installations. The worker also reported no `curl`, package manager, or Python pip; `wget` exists. It did not use `apk`.
+
+Registry/CDN observations (read-only `wget --spider -S -T 20`): npm registry root `200 OK`, PGlite npm metadata `200 OK`, PyPI endpoints `200 OK`; legacy Playwright AzureEdge returned `307` then `400`, root `cdn.playwright.dev` returned `400`, and the probed generic Chromium path returned `404`. Worker therefore could not install or run PGlite/Playwright; see Antigravity CDN check and Hermes actual browser download below.
+
+Repository access: worker confirmed `/workspace/projects/Misfit-Theory` readable, writable, traversable; it created, read, and removed `.q007_probe_500_1796068125` (token `q007-probe`), and confirmed absence. Exact Git command `git -c safe.directory=/workspace/projects/Misfit-Theory status --short --branch` failed `/bin/sh: git: not found`, exit 127. No repository runtime artifacts or PGlite package existed at probe time.
+
+## Antigravity worker probe
+
+HTTP transport: `POST $ANTIGRAVITY_BASE_URL/run`, directory `/workspace/projects/Misfit-Theory`; HTTP 200, success. Exact self-reported model/provider: `Gemini 4 Neon (High)`, Google / Google DeepMind (Antigravity). The health endpoint returned HTTP 200, `{"status": "ok"}`.
+
+Exact relevant capabilities: `/usr/bin/git`, `git version 2.39.5` (exit 0); `/usr/bin/python3`, Python 3.11.2 (exit 0); Node, npm, pip, psql, postgres, initdb, pg_ctl, browser binaries, Playwright, and PGlite were unavailable. No repo-local `node_modules`, `.venv`, `.cache/ms-playwright`, or `@electric-sql/pglite` existed.
+
+Repository access was separately verified: read/traverse succeeded; a unique temporary root file `.q007_probe_f37db330.tmp` was created with token `Q007_PROBE_TOKEN_OK`, read back, deleted, and confirmed absent (each command exit 0). Exact command `git -c safe.directory=/workspace/projects/Misfit-Theory status --short --branch` succeeded exit 0 and showed `main...origin/main [ahead 11]` with only the pre-existing modified `.idea/*`, `docs/*.md`, and `pyproject.toml` files.
+
+Bounded read-only `curl -I --connect-timeout 5 --max-time 8`: npm registry `200`, PyPI `200`; `https://playwright.azureedge.net/` redirected `307` to the PRSS host; `https://cdn.playwright.dev/builds/chromium/1148/chromium-linux.zip` returned `200`, `application/zip`, content-length `169109244`. Native PostgreSQL and PGlite were unavailable in this worker. Worker did not install packages or contact an external database.
+
+## Hermes coordinator environment and local-only setup
+
+Initial capability check: Node `v26.12.1`, npm `12.2.2`, Python `3.14.9` (meets >=3.12); no `psql`, `postgres`, `initdb`, `pg_ctl`, Chromium, Playwright Python package, PGlite Python package, or PostgreSQL Python driver. Git trust/access check `git -c safe.directory=/workspace/projects/Misfit-Theory status --short --branch` exited 0. Initial `npm ping --registry=https://registry.npmjs.org/ --fetch-retries=0 --fetch-timeout=20000` returned PONG in 2133 ms, exit 0. Bounded Python GETs to PyPI Playwright metadata and npm PGlite metadata returned HTTP 200.
+
+First local install attempt failed, not a package failure: npm attempted to open `/workspace/projects/.caches/npm/_cacache/CACHEDIR.TAG` and returned `EACCES` because the shared cache contains root-owned files. No ownership/permission changes were made. Retried using a project-local cache:
+
+```sh
+npm install --prefix .cache/q007 --cache .cache/npm-cache --no-save --no-audit --no-fund @electric-sql/pglite playwright
+```
+
+Result: `added 3 packages in 8s`, exit 0. Both `.cache/q007/` and `.cache/ms-playwright/` are ignored by the new task-owned root `.gitignore` (`git check-ignore -v` confirmed `.cache/`).
+
+PGlite harness probe executed a temporary in-memory PostgreSQL-compatible SQL migration:
+
+```sh
+node --input-type=module -e 'import { PGlite } from "./.cache/q007/node_modules/@electric-sql/pglite/dist/index.js"; const db = new PGlite(); await db.exec("CREATE TABLE q007_probe (id integer PRIMARY KEY, value text NOT NULL); INSERT INTO q007_probe VALUES (1, '\''migration-ok'\'');"); const rows = await db.query("SELECT id, value FROM q007_probe"); console.log(JSON.stringify(rows.rows)); await db.close();'
+```
+
+Exit 0; exact stdout: `[{"id":1,"value":"migration-ok"}]`.
+
+Playwright Chromium installed only under repository-local `.cache/ms-playwright`:
+
+```sh
+PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/ms-playwright" node .cache/q007/node_modules/playwright/cli.js install chromium
+```
+
+Exit 0. Chromium v1255 / Chrome for Testing 159.0.8154.6, FFmpeg v1013, and Chrome Headless Shell were downloaded successfully. Browser smoke:
+
+```sh
+PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/ms-playwright" node --input-type=module -e 'import { chromium } from "./.cache/q007/node_modules/playwright/index.mjs"; const browser = await chromium.launch({headless:true}); console.log("PLAYWRIGHT_BROWSER_VERSION="+browser.version()); const page=await browser.newPage(); await page.setContent("<title>q007-smoke</title><main>local</main>"); console.log("PLAYWRIGHT_TITLE="+await page.title()); await browser.close();'
+```
+
+Exit 0; output `PLAYWRIGHT_BROWSER_VERSION=159.0.8154.6` and `PLAYWRIGHT_TITLE=q007-smoke`.
+
+## Result and limitation
+
+Coordinator Node/npm/Python, npm/PyPI registry access, local PGlite SQL execution, and an installed/launchable repository-local Playwright Chromium are verified. Shared worker write access is verified separately from Git trust; OpenCode has no Git/runtime and Antigravity has Git but no Node. Q-007 remains pending until the actual S-1.1 schema migration is authored and executed with the disposable PGlite harness; this record does not claim AC-1.1.1 or Q-007 complete.

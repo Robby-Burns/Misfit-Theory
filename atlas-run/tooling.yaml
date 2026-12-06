@@ -1,0 +1,208 @@
+# Project commands and check applicability. Written by the Builder during planning
+# from the repository; updated by any role that discovers a better or missing command
+# (log a decision when you change it). Never put secrets in this file.
+#
+# HONESTY NOTE: Hermes coordinator executes commands and captures evidence. OpenCode lacks
+# Git/Node/Python; Antigravity lacks Node and Python >=3.12. Do not claim a command passed
+# without its receipt. Offline/registry failures are NEEDS_VERIFICATION, never passes.
+# Q-007 coordinator capability and AC-1.1.1 migration are verified in E-0006/E-0008.
+
+language: 'TypeScript (Next.js App Router, strict mode) + Python >=3.12 for the Python SymPy verifier'
+
+derived_from_repository:
+  pyproject.toml: 'name=misfit-theory, version=0.1.0, requires-python=>=3.12, dependencies=[]; no [project.scripts], no [dev] extra, no tool config'
+  package_json: 'Present: Next.js/React/TypeScript/Vitest/PGlite bootstrap; npm install succeeded; see E-0008.'
+  makefile: 'ABSENT'
+  ci_workflow_files: 'ABSENT'
+  readme: 'ABSENT'
+  source_tree: 'S-1.1 bootstrap, schema test, and SQL migration present; remaining app/story files are still being built.'
+  spec_25: 'SPEC-001 §25 names required verification targets; commands are introduced story by story and their current status is below'
+  current_command_status: 'PARTIAL — npm install, Vitest/PGlite migration test, TypeScript check, and current npm audit have receipts in E-0006/E-0008; remaining commands stay PLANNED until introduced and run.'
+  head_confirmation: 'Planning snapshot was f9be58ad9e9c323690e0724e0174ffd48b0d7979; current Hermes execution HEAD d3771574cf9e4f1b8eb4a81077975cbd70c7197f was verified with Git on 2026-11-30. Re-check Git before commits.'
+
+commands: # documented commands and current status; unverified checks remain PLANNED
+  install: "VERIFIED: S-1.1 npm install (exit 0); S-1.2 python -m pip install -e '.[dev]' remains PLANNED"
+  test: 'VERIFIED: npm test -- --run (1 Vitest/PGlite migration test passes, E-0008); S-1.2 python -m pytest services/verifier/tests -q remains PLANNED; phase gates run only commands introduced for built stories'
+  lint: 'PLANNED: S-1.1 npm run lint (module-boundary import rules); S-1.2 python -m ruff check services/verifier'
+  format_check: 'PLANNED: S-1.1 npm run format:check; S-1.2 python -m ruff format --check services/verifier'
+  type_check: 'VERIFIED: S-1.1 npm run typecheck / tsc --noEmit (exit 0, E-0008); S-1.2 python -m mypy services/verifier remains PLANNED'
+  build: 'PLANNED: S-1.1 npm run build'
+  security: 'PLANNED: S-1.1 npm run check:no-eval; S-1.2 python -m ruff check services/verifier; current npm audit --audit-level=high passed with 0 vulnerabilities (E-0008); pip-audit remains pending S-1.2'
+  secret_scan: 'PLANNED: S-1.1 npm run secret-scan'
+  dependency_check: 'Current npm audit --audit-level=high passed with 0 vulnerabilities (E-0008); pip-audit remains PLANNED for S-1.2; rerun audits after dependency changes and at gates'
+  frontend_test: 'PLANNED: S-1.3 npm run test:frontend -- --run'
+  frontend_build: 'PLANNED: S-1.1 npm run build'
+  e2e: 'PLANNED: S-1.4 npm run e2e; full four-preset matrix completed with S-1.6 and required again at P1-GATE; local mocks only'
+  runtime_smoke: 'PLANNED: S-1.2 npm run smoke (local disposable runtime only)'
+  db_fresh_setup: 'VERIFIED: npm test -- --run executes the migration in fresh disposable PGlite databases and inspects the schema (E-0008); no live Neon'
+  evals:p1: 'PLANNED from S-1.3/S-1.4: npm run evals:p1 (golden OCR + tutor sets with synthetic fixtures)'
+  evals:p2: 'PLANNED from S-2.2: npm run evals:p2 (golden OCR/tutor regression + validated content/problem-bank checks; no unbuilt Protégé set)'
+  evals:p3: 'PLANNED from S-3.1/S-3.2: npm run evals:p3 (golden Protégé/transfer set + campaign regression with synthetic fixtures)'
+  evals: 'PLANNED aggregate after all three phase sets exist; phase gates use evals:p1, evals:p2, or evals:p3 only'
+
+check_applicability: # every check: APPLICABLE | NOT_APPLICABLE, always with a reason
+  install:
+    {
+      value: APPLICABLE,
+      available_now: 'PARTIAL',
+      introduced_in: 'S-1.1/S-1.2',
+      rationale: 'Node/npm install verified in S-1.1; Python [dev] extra remains in S-1.2.',
+    }
+  test:
+    {
+      value: APPLICABLE,
+      available_now: 'PARTIAL',
+      introduced_in: 'S-1.1/S-1.2',
+      rationale: 'Vitest/PGlite migration test passes in S-1.1; pytest and Playwright E2E arrive in later stories.',
+    }
+  lint:
+    {
+      value: APPLICABLE,
+      available_now: 'NO',
+      introduced_in: 'S-1.1/S-1.2',
+      rationale: 'SPEC-001 §17/§23/§25 require module-boundary eslint rules and ruff; storage boundary joins AI/DB boundaries.',
+    }
+  format_check:
+    {
+      value: APPLICABLE,
+      available_now: 'NO',
+      introduced_in: 'S-1.1/S-1.2',
+      rationale: 'SPEC-001 §25 requires prettier --check and ruff format --check.',
+    }
+  type_check:
+    {
+      value: APPLICABLE,
+      available_now: 'PARTIAL',
+      introduced_in: 'S-1.1/S-1.2',
+      rationale: 'TypeScript strict check passes in S-1.1; Python mypy is introduced in S-1.2.',
+    }
+  build:
+    {
+      value: APPLICABLE,
+      available_now: 'NO',
+      introduced_in: 'S-1.1',
+      rationale: 'SPEC-001 §16 requires a Next.js modular monolith build; no build script exists yet.',
+    }
+  security:
+    {
+      value: APPLICABLE,
+      available_now: 'NO',
+      introduced_in: 'S-1.1/S-1.2',
+      rationale: 'SPEC-001 §9 INV-002, §13, §14, §24, §25 require AST/no-eval checks, authz bypass tests, bounded SymPy input, and audits.',
+    }
+  secret_scan:
+    {
+      value: APPLICABLE,
+      available_now: 'NO',
+      introduced_in: 'S-1.1',
+      rationale: 'AC-1.1.3 and SPEC-001 §13/§17 require zero hardcoded secrets; no scanner exists yet.',
+    }
+  dependency_check:
+    {
+      value: APPLICABLE,
+      available_now: 'PARTIAL',
+      introduced_in: 'S-1.1/S-1.2',
+      rationale: 'npm audit is verified for the current lockfile; pip-audit awaits S-1.2.',
+    }
+  frontend_test:
+    {
+      value: APPLICABLE,
+      available_now: 'NO',
+      introduced_in: 'S-1.3/S-1.6',
+      rationale: 'UX-required stories and SPEC-001 §22 require frontend unit/component tests.',
+    }
+  frontend_build:
+    {
+      value: APPLICABLE,
+      available_now: 'NO',
+      introduced_in: 'S-1.1',
+      rationale: 'Next.js App Router in SPEC-001 §16 must build locally; no deployment is authorized.',
+    }
+  e2e:
+    {
+      value: APPLICABLE,
+      available_now: 'NO',
+      introduced_in: 'S-1.4/S-1.6',
+      rationale: 'SPEC-001 §22 requires Playwright E2E across all four presets, workspace purity, and accessibility; S-1.6/P1-GATE complete the preset matrix.',
+    }
+  runtime_smoke:
+    {
+      value: APPLICABLE,
+      available_now: 'NO',
+      introduced_in: 'S-1.2',
+      rationale: 'AC-1.2.3 and SPEC-001 §14 require local runtime/verifier checks; never production.',
+    }
+  db_fresh_setup:
+    {
+      value: APPLICABLE,
+      available_now: 'YES',
+      introduced_in: 'S-1.1',
+      rationale: 'PGlite fresh-database migration and schema inspection pass in E-0008; live Neon/real data remain forbidden.',
+    }
+  evals:p1:
+    {
+      value: APPLICABLE,
+      available_now: 'NO',
+      introduced_in: 'S-1.3/S-1.4',
+      rationale: 'SPEC-001 §22 golden OCR and tutor sets use synthetic fixtures; P1-GATE must not invoke later phase sets.',
+    }
+  evals:p2:
+    {
+      value: APPLICABLE,
+      available_now: 'NO',
+      introduced_in: 'S-2.2',
+      rationale: 'SPEC-001 §22 content/transfer checks and P1 regression sets use synthetic fixtures.',
+    }
+  evals:p3:
+    {
+      value: APPLICABLE,
+      available_now: 'NO',
+      introduced_in: 'S-3.1/S-3.2',
+      rationale: 'SPEC-001 §22 Protégé/transfer golden set and campaign regression use mocks only.',
+    }
+  evals:
+    {
+      value: APPLICABLE,
+      available_now: 'NO',
+      introduced_in: 'after S-3.1',
+      rationale: 'Aggregate is for the full suite only; phase gates use the phase-scoped commands above.',
+    }
+
+applicability: # APPLICABLE | NOT_APPLICABLE, each with a rationale
+  deployment_target:
+    {
+      value: 'NOT_APPLICABLE',
+      rationale: 'User forbids deployment and production access in this run; SPEC-001 §16/§18 name Vercel as the documented production host but no non-production deployment target is authorized here.',
+      target: '',
+    }
+  database:
+    {
+      value: 'APPLICABLE',
+      rationale: 'SPEC-001 §16/§18 require Neon schema and repositories, but this run forbids live Neon/real data; only schema artifacts and disposable local checks are in scope.',
+    }
+  user_interface:
+    {
+      value: 'APPLICABLE',
+      rationale: 'SPEC-001 §21 marks nine stories UX-required; local mock/sample-data UI work and DOM/E2E checks are in scope, real child data is not.',
+    }
+  production_deploy_authorized_in_docs:
+    {
+      value: 'NO',
+      where: 'SPEC-001 §20 Phase 4 and §29 mention PRODUCT_PILOT_PRODUCTION, but the current user instruction forbids deployment, production access, and real services/data; no Atlas role may treat that mention as authorization for this run.',
+    }
+
+verification_boundaries:
+  evals: 'Golden sets use deterministic, recorded, or adversarial synthetic fixtures with mocked AI/OCR. They verify guards and validators only; live-model prompt quality and real handwriting OCR accuracy are deferred to an authorized live run (Q-008), never claimed from mocks.'
+  audits: 'npm audit --audit-level=high passed for the current lockfile with 0 vulnerabilities (E-0008); rerun after dependency changes. pip-audit is pending S-1.2. Offline failures are NEEDS_VERIFICATION, never a pass.'
+  local_postgres: 'A disposable repository-local PGlite 0.6.1 harness executes and inspects the S-1.1 migration (E-0008); no live Neon or real data.'
+  tdd_execution: 'Strict TDD receipts are captured by the Hermes execution runner: failing test first, then smallest passing implementation, then recorded checks. OpenCode is used over HTTP for code authoring only; Hermes runs tests and commits. No Docker CLI/socket or local worker binaries are used.'
+  storage: 'Add src/lib/storage/* as a work-plan infrastructure boundary: local signed-URL/TTL adapter for dev/test and env-selected Vercel Blob adapter for the documented stack. No live Blob credentials or production access in this run.'
+  phase_scoping: 'P1/P2/P3 gates invoke evals:p1/evals:p2/evals:p3 respectively. AC text from SPEC-001 §21 is unchanged; staged verification is a planning rule only.'
+
+run_constraints:
+  deployment: 'FORBIDDEN by user for this run'
+  production_access: 'FORBIDDEN by user for this run'
+  real_services_and_data: 'FORBIDDEN by user for this run'
+  evidence_owner: 'Hermes coordinator commits and captures command evidence; OpenCode planning/disposition shell does not.'
+  test_discipline: 'Strict TDD for later production behavior: failing test first, then smallest passing implementation; never weaken, skip, or delete a valid test.'
+  implementation_gate: 'No app implementation until Plan Reviewer review and Builder disposition are complete; P1-DESIGN precedes S-1.1.'

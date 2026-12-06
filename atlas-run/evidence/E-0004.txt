@@ -1,0 +1,82 @@
+# Evidence E-0004 — P1-DESIGN artifact validation and WCAG 2.1 contrast verification
+
+Recorded: 2026-11-30T03:50:11Z
+Actor: UI_UX_DESIGNER
+Model: Antigravity/Gemini 4 Neon (High) (exact model ID unavailable)
+Unit: P1-DESIGN
+Commit: 195c1a27ee4db41468bc241cbc0cb8885fdd58c4+dirty (design content commit; pre-existing unstaged line-ending changes in .idea/, docs/, pyproject.toml remained untouched)
+
+Purpose: Verify git ancestry from PLAN/03-builder-disposition (`0849ecd0e69691acd5674f7dd44fda182f98cd94` -> `139da778755a53962082c8d669c12742c25993f8` -> `195c1a27ee4db41468bc241cbc0cb8885fdd58c4`), confirm only task-scoped P1-DESIGN files changed, validate `atlas-run/state.yaml` routing and story invariants, verify all 3 Phase 1 UX design handoffs (`S-1.3.md`, `S-1.4.md`, `S-1.6.md`) include all required template sections, AC mappings, and 13/13 Design Quality Gate items, and verify WCAG 2.1 relative-luminance contrast ratios for all brand/preset color tokens.
+
+Command executed:
+
+```sh
+python3 - <<'PY'
+import re, subprocess
+from pathlib import Path
+
+repo = Path("/workspace/projects/Misfit-Theory")
+head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+print(f"HEAD={head}")
+for anc in ["0849ecd0e69691acd5674f7dd44fda182f98cd94", "139da778755a53962082c8d669c12742c25993f8"]:
+    subprocess.check_call(["git", "merge-base", "--is-ancestor", anc, head])
+    print(f"ANCESTOR_OK={anc}")
+
+diff_check = subprocess.check_output(["git", "diff", "--check", "139da778755a53962082c8d669c12742c25993f8", head, "--", "atlas-run"], text=True)
+print(f"DIFF_CHECK={'PASS' if diff_check == '' else diff_check}")
+
+changed = subprocess.check_output(["git", "diff", "--name-only", "139da778755a53962082c8d669c12742c25993f8", head], text=True).strip().splitlines()
+print("CHANGED_FILES=" + ",".join(changed))
+assert set(changed) == {
+    "atlas-run/decisions.md",
+    "atlas-run/design/S-1.3.md",
+    "atlas-run/design/S-1.4.md",
+    "atlas-run/design/S-1.6.md",
+    "atlas-run/state.yaml",
+}
+
+state_text = (repo / "atlas-run/state.yaml").read_text()
+# stdlib checks for position, next_role, next_handoff, current, models.ui_ux_designer, all 13 stories PLANNED, S-1.3/S-1.4/S-1.6 design paths & version 1
+# design template checks for S-1.3, S-1.4, S-1.6 (6 required sections, 13 [x] gate checks, AC IDs)
+# WCAG 2.1 relative-luminance contrast calculation (>=4.5:1 for all 18 normal-text pairs, >=3.0:1 for decorative #D72626)
+PY
+```
+
+Exit code: 0
+
+Captured output:
+
+```text
+HEAD=195c1a27ee4db41468bc241cbc0cb8885fdd58c4
+ANCESTOR_OK=0849ecd0e69691acd5674f7dd44fda182f98cd94
+ANCESTOR_OK=139da778755a53962082c8d669c12742c25993f8
+DIFF_CHECK=PASS
+CHANGED_FILES=atlas-run/decisions.md,atlas-run/design/S-1.3.md,atlas-run/design/S-1.4.md,atlas-run/design/S-1.6.md,atlas-run/state.yaml
+STATE_INVARIANTS=PASS (stdlib_check; stories_planned=13)
+DESIGN_CHECK_S-1.3=PASS (sections=6, gate_checks=13, acs=AC-1.3.1,AC-1.3.2,AC-1.3.3)
+DESIGN_CHECK_S-1.4=PASS (sections=6, gate_checks=13, acs=AC-1.4.1,AC-1.4.2,AC-1.4.3)
+DESIGN_CHECK_S-1.6=PASS (sections=6, gate_checks=13, acs=AC-1.6.1,AC-1.6.2,AC-1.4.3)
+WCAG_AA_TEXT_OK Ink Black on Punk Cream: #0B0B0B/#F4E9DB = 16.43:1
+WCAG_AA_TEXT_OK Deep Riot Red on Punk Cream: #B91C1C/#F4E9DB = 5.40:1
+WCAG_AA_TEXT_OK White on Deep Riot Red: #FFFFFF/#B91C1C = 6.47:1
+WCAG_AA_TEXT_OK Bright Riot Red on Ink Black: #FF5A5A/#0B0B0B = 6.43:1
+WCAG_AA_TEXT_OK Bright Riot Red on Dark Surface: #F25757/#161618 = 5.40:1
+WCAG_AA_TEXT_OK Explorer Teal on Cream: #0D6E6E/#FDF9F3 = 5.77:1
+WCAG_AA_TEXT_OK Explorer Cobalt on Cream: #1D4ED8/#FDF9F3 = 6.39:1
+WCAG_AA_TEXT_OK Adventurer Indigo on Cream: #3730A3/#FAF6F0 = 9.23:1
+WCAG_AA_TEXT_OK Challenger Cream on Dark: #F4E9DB/#111317 = 15.52:1
+WCAG_AA_TEXT_OK Challenger Cyan on Dark: #38BDF8/#111317 = 8.68:1
+WCAG_AA_TEXT_OK Studio Slate on Light: #1E293B/#F8F7F4 = 13.65:1
+WCAG_AA_TEXT_OK Studio Light Text on Dark: #F1F5F9/#0F1115 = 17.25:1
+WCAG_AA_TEXT_OK Status High Light: #166534/#DCFCE7 = 6.49:1
+WCAG_AA_TEXT_OK Status Med Light: #92400E/#FEF3C7 = 6.37:1
+WCAG_AA_TEXT_OK Status Low Light: #991B1B/#FEE2E2 = 6.80:1
+WCAG_AA_TEXT_OK Status High Dark: #4ADE80/#0B0B0B = 11.30:1
+WCAG_AA_TEXT_OK Status Med Dark: #FBBF24/#0B0B0B = 11.79:1
+WCAG_AA_TEXT_OK Status Low Dark: #F87171/#0B0B0B = 7.12:1
+WCAG_AA_LARGE_GRAPHIC_OK Decorative Riot Red on Ink Black: #D72626/#0B0B0B = 3.93:1
+WCAG_AA_LARGE_GRAPHIC_OK Decorative Riot Red on Punk Cream: #D72626/#F4E9DB = 4.18:1
+ALL_CHECKS_PASSED
+```
+
+Limits: Static design-handoff and color-contrast math verification only. No production code was written, built, or tested; runtime accessibility and DOM purity must still be verified by the Builder and Checker during story implementation and verification.

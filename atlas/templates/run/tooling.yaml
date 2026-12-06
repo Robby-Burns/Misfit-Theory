@@ -1,0 +1,27 @@
+# Project commands and check applicability. Written by the Builder during planning
+# from the repository; updated by any role that discovers a better or missing command
+# (log a decision when you change it). Never put secrets in this file.
+
+language: ''
+
+commands: # leave "" only when the check is NOT_APPLICABLE below
+  install: ''
+  test: ''
+  lint: ''
+  format_check: ''
+  type_check: ''
+  build: ''
+  security: ''
+  secret_scan: ''
+  dependency_check: ''
+  frontend_test: ''
+  frontend_build: ''
+  e2e: ''
+  runtime_smoke: ''
+  db_fresh_setup: ''
+
+applicability: # APPLICABLE | NOT_APPLICABLE, each with a rationale
+  deployment_target: { value: '', rationale: '', target: '' } # non-production target from docs/
+  database: { value: '', rationale: '' }
+  user_interface: { value: '', rationale: '' }
+  production_deploy_authorized_in_docs: { value: 'NO', where: '' } # YES only with a docs/ reference

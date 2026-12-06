@@ -1,0 +1,36 @@
+# Atlas Guides — model assignment (fill in for your project; no secrets here)
+#
+# Independence rules (enforced by the roles themselves, using atlas-run/state.yaml):
+#   - plan_reviewer, checker, evaluator must differ from builder
+#   - evaluator should also differ from checker
+#   - finalization_reviewer must differ from finalizer
+#   - evaluator verification uses the same model as the adjudicating evaluator, in a new chat
+#   Different providers give the strongest independence.
+#
+# Exact assignments are recorded verbatim in `assignments_exact` below and mirrored
+# in atlas-run/state.yaml. Antigravity's price and free quota are unknown: never
+# describe it as free. OpenCode provider cost metadata is 0 (metadata only).
+
+roles:
+  builder: { provider: 'OpenCode', model: 'opencode/big-pickle' }
+  plan_reviewer: { provider: 'Antigravity', model: 'Gemini 4 Neon (High)' } # exact model ID unavailable
+  ui_ux_designer: { provider: 'Antigravity', model: 'Gemini 4 Neon (High)' } # exact model ID unavailable
+  checker: { provider: 'Antigravity', model: 'Gemini 4 Neon (High)' } # exact model ID unavailable
+  evaluator: { provider: 'Hermes', model: 'OpenRouter/openai/gpt-6-luna-pro' } # if routed
+  resolver: { provider: 'OpenCode', model: 'opencode/big-pickle' }
+  finalizer: { provider: 'OpenCode', model: 'opencode/big-pickle' }
+  finalization_reviewer: { provider: 'Antigravity', model: 'Gemini 4 Neon (High)' } # exact model ID unavailable
+
+assignments_exact:
+  builder: 'Builder/OpenCode/opencode/big-pickle'
+  plan_reviewer: 'Plan Reviewer/Antigravity/Gemini 4 Neon (High), exact model ID unavailable'
+  ui_ux_designer: 'UI/UX Designer/Antigravity/Gemini 4 Neon (High), exact model ID unavailable'
+  checker: 'Checker/Antigravity/Gemini 4 Neon (High), exact model ID unavailable'
+  evaluator: 'Evaluator/Hermes/OpenRouter/openai/gpt-6-luna-pro if routed'
+  resolver: 'Resolver/OpenCode/opencode/big-pickle'
+  finalizer: 'Finalizer/OpenCode/opencode/big-pickle'
+  finalization_reviewer: 'Finalization Reviewer/Antigravity/Gemini 4 Neon (High), exact model ID unavailable'
+
+provider_metadata:
+  OpenCode: { cost_metadata: '0', note: 'Provider cost metadata is 0; no broader pricing claim.' }
+  Antigravity: { price: 'unknown', free_quota: 'unknown', note: 'Never call Antigravity free.' }

@@ -1,0 +1,54 @@
+# Evidence E-0008 — S-1.1 AC-1.1.1 PGlite migration GREEN
+
+Recorded: 2026-11-30T20:58:06Z
+Actor: BUILDER (Hermes coordinator test execution)
+Model: Hermes/OpenRouter/openai/gpt-6-luna-pro
+Unit: S-1.1 / AC-1.1.1 / Q-007
+Commit: d3771574cf9e4f1b8eb4a81077975cbd70c7197f+dirty
+
+The authored test first failed RED as recorded in E-0007 because `src/lib/db/schema.sql` did not exist. After the migration was added, a trial run exposed a test-ordering defect: the first seed snapshot included the test-only `phase-one-probe` concept while the fresh database did not. The test was corrected without removing or weakening assertions: snapshot the canonical seed immediately after applying the migration and before fixture inserts, then compare it to the fresh-migration seed.
+
+Full test command:
+
+```sh
+npm test -- --run
+```
+
+Exit code: 0; Vitest v5.1.2 output:
+
+```text
+npm notice run misfit-theory@0.1.0 test
+npm notice run vitest --run
+
+ RUN  v5.1.2 /workspace/projects/Misfit-Theory
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:58:06
+   Duration  4.03s (tests 93%, import 5%, transform 1%, worker 1%)
+
+npm notice
+npm notice New patch version of npm available! 12.2.2 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+```
+
+The passing PGlite test creates fresh disposable databases, executes `src/lib/db/schema.sql`, inspects the required AC and D-013 tables and indexes, confirms `economy_ledger.idempotency_key`, verifies minimal Phase 1 inserts, validates the deterministic K–12 concepts/prerequisites/aliases, and compares seed snapshots across fresh migrations. No live Neon connection or real data was used.
+
+Additional current bootstrap checks:
+
+```sh
+npm run typecheck
+```
+
+Exit code: 0; TypeScript emitted no diagnostics (npm printed only its update notice).
+
+```sh
+npm audit --audit-level=high
+```
+
+Exit code: 0; exact output: `found 0 vulnerabilities` for the current package lock.
+
+Result: AC-1.1.1 migration harness is executable and the current migration test passes. This resolves Q-007's coordinator-environment capability check; other S-1.1 acceptance criteria and story-wide gates remain pending.

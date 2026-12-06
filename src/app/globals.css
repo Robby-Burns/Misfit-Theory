@@ -1,0 +1,141 @@
+/* Phase 1 Semantic CSS Token Contract (D-023) */
+/* Base fallback values — S-1.6 will mount production preset token sheets */
+
+:root {
+  /* Layer 1: Theme (Colors) */
+  --bg-canvas: #ffffff;
+  --bg-surface: #f8f8f8;
+  --bg-elevated: #ffffff;
+  --text-primary: #1a1a1a;
+  --text-secondary: #4a4a4a;
+  --text-muted: #888888;
+  --accent-primary: #2563eb;
+  --accent-primary-hover: #1d4ed8;
+  --accent-secondary: #10b981;
+  --brand-decorative-red: #d72626; /* Riot Red — decorative only, not for body text */
+  --deep-riot-red: #b91c1c; /* AA on light */
+  --bright-riot-red: #ff5a5a; /* AA on dark */
+  --border-subtle: #e0e0e0;
+  --border-focus: #2563eb;
+
+  /* Status colors */
+  --status-success: #059669;
+  --status-warning: #d97706;
+  --status-error: #dc2626;
+  --status-info: #2563eb;
+
+  /* Layer 2: Workspace Layout/Density */
+  --workspace-max-width: 720px;
+  --workspace-padding: 1.5rem;
+  --workspace-gap: 1rem;
+  --density-compact: 0.875;
+  --density-comfortable: 1;
+  --density-spacious: 1.25;
+
+  /* Layer 3: Engagement (Avatar/Companion/Background) */
+  --engagement-opacity: 0.15;
+  --avatar-size: 48px;
+
+  /* Layer 4: Accessibility (Font Size, Spacing, Reduced Motion, Sound) */
+  --font-base: 1rem;
+  --font-scale-step: 0.125;
+  --line-height-base: 1.6;
+  --letter-spacing-base: 0;
+  --spacing-unit: 0.5rem;
+  --motion-duration: 150ms;
+  --motion-easing: ease-out;
+
+  /* Layer 5: Input Modality (Touch, Keyboard, Voice) */
+  --touch-target-min: 44px;
+  --touch-target-comfortable: 48px;
+  --keyboard-focus-ring: 2px solid var(--border-focus);
+
+  /* Layer 6: Preset Selection */
+  --preset-explorer-bg: #f0f9ff;
+  --preset-adventurer-bg: #f0fdf4;
+  --preset-challenger-bg: #fffbeb;
+  --preset-studio-bg: #fafafa;
+
+  /* WCAG AA Contrast Guard (D-021) */
+  /* Enforced dynamically by S-1.6 theme engine */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-canvas: #0b0b0b;
+    --bg-surface: #161618;
+    --bg-elevated: #1e1e22;
+    --text-primary: #f4e9db;
+    --text-secondary: #c9c9c9;
+    --text-muted: #888888;
+    --accent-primary: #60a5fa;
+    --accent-primary-hover: #93c5fd;
+    --accent-secondary: #34d399;
+    --bright-riot-red: #f25757; /* AA on dark */
+    --border-subtle: #333333;
+    --border-focus: #60a5fa;
+    --preset-explorer-bg: #0c1a2a;
+    --preset-adventurer-bg: #0a1a0a;
+    --preset-challenger-bg: #1a1505;
+    --preset-studio-bg: #121212;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration: 0ms;
+  }
+}
+
+/* Base element styles */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: var(--font-base);
+  line-height: var(--line-height-base);
+  letter-spacing: var(--letter-spacing-base);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  transition:
+    background-color var(--motion-duration) var(--motion-easing),
+    color var(--motion-duration) var(--motion-easing);
+}
+
+:focus-visible {
+  outline: var(--keyboard-focus-ring);
+  outline-offset: 2px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Utility classes */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
