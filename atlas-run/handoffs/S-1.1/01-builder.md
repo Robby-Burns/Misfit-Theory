@@ -63,6 +63,6 @@ Next role: Checker · Model rule: different from Builder (Antigravity/Gemini 4 N
 ```text
 You are the Atlas Checker for S-1.1 (pass 1).
 Read atlas/kernel.md, then atlas/roles/checker.md, and follow them.
-Start from atlas-run/handoffs/S-1.1/01-builder.md at commit d3771574cf9e4f1b8eb4a81077975cbd70c7197f.
+Start from atlas-run/handoffs/S-1.1/01-builder.md at commit b4f978b4cf9e4f1b8eb4a81077975cbd70c7197f.
 Do the whole job without asking me anything unless atlas/workflow/decisions-and-stops.md lists the situation as a stop.
 ```

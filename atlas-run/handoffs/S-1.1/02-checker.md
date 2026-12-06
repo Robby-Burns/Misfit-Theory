@@ -13,7 +13,7 @@ Design version:  0
 
 ## Verification Summary
 
-All three acceptance criteria are **genuine, complete, and verified** against the implementation at commit d377157.
+All three acceptance criteria are **genuine, complete, and verified** against the implementation at commit b4f978b.
 
 ---
 
@@ -21,7 +21,7 @@ All three acceptance criteria are **genuine, complete, and verified** against th
 
 | Check | Result | Evidence |
 |-------|--------|----------|
-| 22 tables defined | ✅ | `src/lib/db/schema.sql` — 23 `CREATE TABLE` statements (families, child_profiles, sessions, concepts, concept_aliases, concept_prerequisites, homework_sessions, homework_items, campaigns, assignments, activity_performances, concept_mastery, mastery_evidence, misconception_logs, ocr_extractions, tutor_sessions, economy_ledger, trophy_artifacts, spaced_repetition_schedule, audit_logs, telemetry_events, family_coop_expeditions, concept_aliases) |
+| 22 tables defined | ✅ | `src/lib/db/schema.sql` — 22 `CREATE TABLE` statements (families, child_profiles, sessions, concepts, concept_aliases, concept_prerequisites, homework_sessions, homework_items, campaigns, assignments, activity_performances, concept_mastery, mastery_evidence, misconception_logs, ocr_extractions, tutor_sessions, economy_ledger, trophy_artifacts, spaced_repetition_schedule, audit_logs, telemetry_events, family_coop_expeditions, concept_aliases) |
 | Indexes on `(family_id, child_id, concept_id)` | ✅ | schema.sql lines 327-340, 357; schema.test.ts asserts regex match |
 | Index on `next_review_at` | ✅ | schema.sql line 358; schema.test.ts asserts regex match |
 | Deterministic K-12 seed | ✅ | 13 concepts (K–12), 12 prerequisites, 13 aliases; schema.test.ts verifies identical seed on two independent DB instances |
@@ -84,6 +84,6 @@ Model rule: different from Checker and Builder.
 ```text
 You are the Atlas Evaluator for S-1.1 (pass 1).
 Read atlas/kernel.md, then atlas/roles/evaluator.md, and follow them.
-Start from atlas-run/handoffs/S-1.1/02-checker.md at commit d3771574cf9e4f1b8eb4a81077975cbd70c7197f.
+Start from atlas-run/handoffs/S-1.1/02-checker.md at commit b4f978b4cf9e4f1b8eb4a81077975cbd70c7197f.
 Do the whole job without asking me anything unless atlas/workflow/decisions-and-stops.md lists the situation as a stop.
 ```

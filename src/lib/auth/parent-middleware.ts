@@ -5,43 +5,12 @@
  * Child_Learner sessions receive 403.
  */
 
-import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 import { createHash } from "node:crypto";
 import { createSessionRepository } from "@/lib/db/repositories/sessions";
+import { getDb } from "@/lib/db/init";
 import { logger } from "@/lib/logger";
-
-// In-memory PGlite for local development (replace with real DB connection in production)
-let dbInstance: { 
-  query: <T>(sql: string, params?: unknown[]) => Promise<{ rows: T[] }>;
-  transaction: <T>(fn: (tx: { query: <T>(sql: string, params?: unknown[]) => Promise<{ rows: T[] }> }) => Promise<T>) => Promise<T>;
-} | null = null;
-
-async function getDb(): Promise<{
-  query: <T>(sql: string, params?: unknown[]) => Promise<{ rows: T[] }>;
-  transaction: <T>(fn: (tx: { query: <T>(sql: string, params?: unknown[]) => Promise<{ rows: T[] }> }) => Promise<T>) => Promise<T>;
-}> {
-  if (!dbInstance) {
-    const { PGlite } = await import("@electric-sql/pglite");
-    const { readFile } = await import("node:fs/promises");
-    const { fileURLToPath } = await import("node:url");
-    const path = fileURLToPath(new URL("@/lib/db/schema.sql", import.meta.url));
-    const schemaSql = await readFile(path, "utf8");
-    
-    const pg = await PGlite.create();
-    await pg.exec(schemaSql);
-    
-    dbInstance = {
-      async query<T = Record<string, unknown>>(sql: string, params?: unknown[]) {
-        return pg.query<T>(sql, params);
-      },
-      async transaction<T>(fn: (tx: typeof pg) => Promise<T>) {
-        return fn(pg);
-      },
-    };
-  }
-  return dbInstance;
-}
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token, "utf8").digest("hex");

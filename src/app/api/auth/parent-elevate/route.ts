@@ -6,43 +6,13 @@
  * Child_Learner sessions receive 403 on /api/parent/* routes.
  */
 
-import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { createSessionRepository } from "@/lib/db/repositories/sessions";
+import { createFamilyRepository } from "@/lib/db/repositories/families";
+import { getDb } from "@/lib/db/init";
 import { logger } from "@/lib/logger";
-
-// In-memory PGlite for local development (replace with real DB connection in production)
-let dbInstance: { 
-  query: <T>(sql: string, params?: unknown[]) => Promise<{ rows: T[] }>;
-  transaction: <T>(fn: (tx: { query: <T>(sql: string, params?: unknown[]) => Promise<{ rows: T[] }> }) => Promise<T>) => Promise<T>;
-} | null = null;
-
-async function getDb(): Promise<{
-  query: <T>(sql: string, params?: unknown[]) => Promise<{ rows: T[] }>;
-  transaction: <T>(fn: (tx: { query: <T>(sql: string, params?: unknown[]) => Promise<{ rows: T[] }> }) => Promise<T>) => Promise<T>;
-}> {
-  if (!dbInstance) {
-    const { PGlite } = await import("@electric-sql/pglite");
-    const { readFile } = await import("node:fs/promises");
-    const { fileURLToPath } = await import("node:url");
-    const path = fileURLToPath(new URL("@/lib/db/schema.sql", import.meta.url));
-    const schemaSql = await readFile(path, "utf8");
-    
-    const pg = await PGlite.create();
-    await pg.exec(schemaSql);
-    
-    dbInstance = {
-      async query<T = Record<string, unknown>>(sql: string, params?: unknown[]) {
-        return pg.query<T>(sql, params);
-      },
-      async transaction<T>(fn: (tx: typeof pg) => Promise<T>) {
-        return fn(pg);
-      },
-    };
-  }
-  return dbInstance;
-}
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token, "utf8").digest("hex");
@@ -101,15 +71,14 @@ export async function POST(request: NextRequest) {
     
     const db = await getDb();
     const sessionRepository = createSessionRepository(db);
+    const familyRepository = createFamilyRepository(db);
     
     // Find family with matching parent PIN
-    const families = await db.query<{ id: string; parent_pin_hash: string | null }>(
-      "select id, parent_pin_hash from families where parent_pin_hash is not null"
-    );
+    const families = await familyRepository.findAllWithParentPin();
     
     let familyId: string | null = null;
-    for (const family of families.rows) {
-      if (family.parent_pin_hash && verifyPin(parentPin, family.parent_pin_hash)) {
+    for (const family of families) {
+      if (family.parentPinHash && verifyPin(parentPin, family.parentPinHash)) {
         familyId = family.id;
         break;
       }
