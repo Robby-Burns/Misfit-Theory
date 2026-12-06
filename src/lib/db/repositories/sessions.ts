@@ -1,6 +1,6 @@
-import type { QueryClient } from '../query-client';
+import type { QueryClient } from "../query-client";
 
-export type ActorRole = 'Parent_Admin' | 'Child_Learner';
+export type ActorRole = "Parent_Admin" | "Child_Learner";
 
 export interface SessionRecord {
   id: string;
@@ -23,7 +23,7 @@ export interface ChildProfileRecord {
 
 export interface CreateSessionInput {
   familyId: string;
-  childId: string | null;
+  childId: string;
   actorRole: ActorRole;
   tokenHash: string;
   verifiedPinHash: string;
@@ -32,10 +32,25 @@ export interface CreateSessionInput {
   now: Date;
 }
 
+export interface CreateParentSessionInput {
+  familyId: string;
+  actorRole: "Parent_Admin";
+  tokenHash: string;
+  expiresAt: Date;
+  now: Date;
+}
+
 export interface SessionRepository {
-  findActiveChildProfile(familyId: string, childId: string): Promise<ChildProfileRecord | null>;
+  findActiveChildProfile(
+    familyId: string,
+    childId: string,
+  ): Promise<ChildProfileRecord | null>;
   createSession(input: CreateSessionInput): Promise<SessionRecord>;
-  findActiveSessionByTokenHash(tokenHash: string, now: Date): Promise<SessionRecord | null>;
+  createParentSession(input: CreateParentSessionInput): Promise<SessionRecord>;
+  findActiveSessionByTokenHash(
+    tokenHash: string,
+    now: Date,
+  ): Promise<SessionRecord | null>;
   rotateChildSession(input: {
     currentTokenHash: string;
     targetChildId: string;
@@ -86,10 +101,10 @@ function mapSession(row: SessionRow): SessionRecord {
 
 async function withTransaction<T>(
   client: QueryClient,
-  fn: (tx: QueryClient) => Promise<T>
+  fn: (tx: QueryClient) => Promise<T>,
 ): Promise<T> {
   if (!client.transaction) {
-    throw new Error('transaction support is required');
+    throw new Error("transaction support is required");
   }
   return client.transaction(fn);
 }
@@ -102,7 +117,7 @@ export function createSessionRepository(db: QueryClient): SessionRepository {
          from child_profiles
          where id = $1 and family_id = $2 and archived_at is null
          limit 1`,
-        [childId, familyId]
+        [childId, familyId],
       );
       const row = result.rows[0];
       if (!row) return null;
@@ -114,7 +129,7 @@ export function createSessionRepository(db: QueryClient): SessionRepository {
     },
 
     async createSession(input) {
-      return withTransaction(db, async tx => {
+      return withTransaction(db, async (tx) => {
         const child = await tx.query<ChildProfileRow>(
           `select id, family_id, pin_hash
            from child_profiles
@@ -123,11 +138,11 @@ export function createSessionRepository(db: QueryClient): SessionRepository {
              and archived_at is null
              and pin_hash = $3
            for update`,
-          [input.childId, input.familyId, input.verifiedPinHash]
+          [input.childId, input.familyId, input.verifiedPinHash],
         );
         const childRow = child.rows[0];
         if (!childRow) {
-          throw new Error('invalid child credentials');
+          throw new Error("invalid child credentials");
         }
 
         const result = await tx.query<SessionRow>(
@@ -146,11 +161,37 @@ export function createSessionRepository(db: QueryClient): SessionRepository {
             input.rotatedFrom ?? null,
             input.expiresAt,
             input.now,
-          ]
+          ],
         );
         const row = result.rows[0];
         if (!row) {
-          throw new Error('session insert failed');
+          throw new Error("session insert failed");
+        }
+        return mapSession(row);
+      });
+    },
+
+    async createParentSession(input) {
+      return withTransaction(db, async (tx) => {
+        const result = await tx.query<SessionRow>(
+          `insert into sessions (
+            family_id, child_id, actor_role, token_hash, parent_elevated,
+            rotated_from, expires_at, created_at
+          )
+          values ($1, null, $2, $3, true, null, $4, $5)
+          returning id, family_id, child_id, actor_role, token_hash,
+            parent_elevated, rotated_from, expires_at, revoked_at, created_at`,
+          [
+            input.familyId,
+            input.actorRole,
+            input.tokenHash,
+            input.expiresAt,
+            input.now,
+          ],
+        );
+        const row = result.rows[0];
+        if (!row) {
+          throw new Error("parent session insert failed");
         }
         return mapSession(row);
       });
@@ -165,14 +206,14 @@ export function createSessionRepository(db: QueryClient): SessionRepository {
            and revoked_at is null
            and expires_at > $2
          limit 1`,
-        [tokenHash, now]
+        [tokenHash, now],
       );
       const row = result.rows[0];
       return row ? mapSession(row) : null;
     },
 
     async rotateChildSession(input) {
-      return withTransaction(db, async tx => {
+      return withTransaction(db, async (tx) => {
         const current = await tx.query<SessionRow>(
           `select id, family_id, child_id, actor_role, token_hash,
             parent_elevated, rotated_from, expires_at, revoked_at, created_at
@@ -182,7 +223,7 @@ export function createSessionRepository(db: QueryClient): SessionRepository {
              and expires_at > $2
              and actor_role = 'Child_Learner'
            for update`,
-          [input.currentTokenHash, input.now]
+          [input.currentTokenHash, input.now],
         );
         const currentRow = current.rows[0];
         if (!currentRow || !currentRow.child_id) {
@@ -197,7 +238,7 @@ export function createSessionRepository(db: QueryClient): SessionRepository {
              and archived_at is null
              and pin_hash = $3
            for update`,
-          [input.targetChildId, currentRow.family_id, input.targetPinHash]
+          [input.targetChildId, currentRow.family_id, input.targetPinHash],
         );
         const targetRow = target.rows[0];
         if (!targetRow) {
@@ -208,7 +249,7 @@ export function createSessionRepository(db: QueryClient): SessionRepository {
           `update sessions
            set revoked_at = $2
            where id = $1 and revoked_at is null`,
-          [currentRow.id, input.now]
+          [currentRow.id, input.now],
         );
 
         const inserted = await tx.query<SessionRow>(
@@ -226,11 +267,11 @@ export function createSessionRepository(db: QueryClient): SessionRepository {
             currentRow.id,
             input.expiresAt,
             input.now,
-          ]
+          ],
         );
         const insertedRow = inserted.rows[0];
         if (!insertedRow) {
-          throw new Error('session rotation insert failed');
+          throw new Error("session rotation insert failed");
         }
         return mapSession(insertedRow);
       });

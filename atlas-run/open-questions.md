@@ -70,3 +70,9 @@ What: SPEC-001 §21 names edits to `product-experience-specification.md` (§8.2,
 Why it seems needed: The P3 → P4 transition must not silently violate the docs immutability safety rail or invent evidence to reach finalization.
 Touches: P4 / S-4.1, Q-002, and human/Atlas governance.
 Resolution: pending — keep AC-4.1.1–AC-4.1.4 unchanged and uncompleted; require a human-approved amendment/record for any docs update and apply the applicable workflow stop if P4 is reached without authorized evidence.
+
+Q-010 | STOP (rule 4) | S-1.1 | Evaluator
+What is needed: An independent Evaluator on a model different from both the Builder (`OpenCode/opencode/big-pickle`) and the Checker (`Antigravity/Gemini 4 Neon (High)`). The routed Evaluator ran on `OpenCode/opencode/big-pickle`, the same model as `state.yaml: models.builder`, so its review cannot be a valid independent adjudication under Atlas kernel rule 6 and stop rule 4.
+Why it seems needed: Atlas requires judging roles to run on a different model from the role whose work they judge; the Evaluator role file's Start step 2 mandates a stop when the Evaluator model equals the Builder model.
+Touches: S-1.1 evaluation, `atlas-run/state.yaml` `models.evaluator`, and all downstream routing.
+Resolution: pending — re-dispatch the S-1.1 Evaluator on an independent model (e.g. the Hermes route `Hermes/OpenRouter/openai/gpt-6-luna-pro`, if available) and use the provisional findings in `atlas-run/handoffs/S-1.1/03-evaluator.md` only as leads, not as an adjudication.

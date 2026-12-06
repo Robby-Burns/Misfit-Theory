@@ -1,0 +1,91 @@
+# Evidence E-0009 — S-1.1 evaluator independent rerun
+
+Recorded: 2026-12-06T02:58:55Z
+Actor: EVALUATOR
+Model: OpenCode/opencode/big-pickle
+Unit: S-1.1 / AC-1.1.1 / AC-1.1.2 / AC-1.1.3 / rule 4 independence
+Commit: 502b6fb2e21368b1006824e1bbd49c4735102f98+dirty (working tree includes uncommitted 02-checker.md, tests/, package.json, state.yaml)
+
+Purpose: Independently rerun the S-1.1 checks and probe the two boundary claims the Checker marked PASS. No source was modified by this record.
+
+## 1. Required commands
+
+`npm run test:run`
+```
+ Test Files  4 passed (4)
+      Tests  11 passed (11)
+```
+NOTE: 11 tests, not the 10 the task expects. The 11th is the untracked `tests/__eval_probe.test.ts`.
+
+`npx vitest --run src` (committed tests only)
+```
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+```
+
+`npm run typecheck` -> exit 0, no diagnostics.
+
+`npm run lint` -> exit 0; 11 warnings, 0 errors (unused vars only).
+
+`npm run secret-scan` -> exit 0; 0 errors (same 11 unused-var warnings).
+
+`npm run check:no-eval` -> exit 0; `✅ No eval/exec usage found`.
+
+## 2. Parent session probe (tests/__eval_probe.test.ts)
+
+`npx vitest --run tests/__eval_probe.test.ts --disable-console-intercept`
+```
+PARENT_PROBE_RESULT: THREW: invalid child credentials
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+The probe passes only because it asserts the failure. It reproduces the route's exact call
+(`createSession({childId: null, actorRole: 'Parent_Admin', verifiedPinHash: ''})`) and shows
+`src/lib/db/repositories/sessions.ts` rejects it. The parent-elevation route therefore cannot
+create a session and returns 500.
+
+## 3. Import-boundary enforcement probe
+
+Dynamic import from a route-handler path is NOT blocked by the configured lint rule:
+```
+printf "export async function f(){ const { PGlite } = await import('@electric-sql/pglite'); return PGlite; }\n" \
+  | npx eslint --stdin --stdin-filename src/app/__probe_boundary.ts
+EXIT=0
+```
+`no-restricted-imports` in `eslint.config.js` only catches static imports/require, so the raw
+PGlite vendor-client import and raw SQL in the route handlers evade the AC-1.1.3 check.
+
+## 4. Raw SQL / vendor-client scan outside src/lib/db
+
+`grep` over non-test src excluding src/lib/db:
+```
+src/app/api/auth/parent-elevate/route.ts:22:    const { PGlite } = await import('@electric-sql/pglite');
+src/app/api/auth/parent-elevate/route.ts:29:    await pg.exec(schemaSql);
+src/app/api/auth/parent-elevate/route.ts:107:      'select id, parent_pin_hash from families where parent_pin_hash is not null'
+src/lib/auth/parent-middleware.ts:19:    const { PGlite } = await import('@electric-sql/pglite');
+src/lib/auth/parent-middleware.ts:26:    await pg.exec(schemaSql);
+```
+
+## 5. Table count
+
+`grep -c 'create table' src/lib/db/schema.sql` -> `22`
+The 02-checker.md list of 23 names repeats `concept_aliases` twice.
+
+## 6. Cited commit does not exist
+
+`git cat-file -t d3771574cf9e4f1b8eb4a81077975cbd70c7197f`
+```
+fatal: git cat-file: could not get object info
+```
+Builder handoff, Checker handoff, and E-0006/E-0007/E-0008 all cite this unreachable SHA.
+Actual HEAD is 502b6fb2e21368b1006824e1bbd49c4735102f98; implementation commit is 3a36ee0.
+
+## 7. Independence
+
+`state.yaml: models.builder` = `OpenCode/opencode/big-pickle`; this Evaluator reports the same
+model. Atlas stop rule 4 applies.
+
+Result: The required checks pass mechanically, but the AC-1.1.3 boundary claim and the
+parent-elevation claim are false. This evidence supports a FAIL-level review; the run is also
+stopped for model independence.
