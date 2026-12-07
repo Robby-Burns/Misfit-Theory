@@ -5,16 +5,17 @@
 # Builder disposition is complete: the final plan routes to P1-DESIGN before any BUILDING_1; all story statuses remain PLANNED.
 # P1-DESIGN is complete: design handoffs S-1.3.md, S-1.4.md, and S-1.6.md (all v1, READY_FOR_IMPLEMENTATION) are written and routed to Builder for S-1.1 (BUILDING_1); all story statuses remain PLANNED.
 # S-1.1 Finalizer complete: story status DONE, routing to S-1.2 BUILDING_1.
-# S-1.2 Builder pass 1 complete: Python SymPy service implemented with 177 tests passing.
+# S-1.2 Builder pass 1 complete: Python SymPy service with 177 tests passing.
+# S-1.2 Checker FAILED: Critical DoS vulnerability (large exponent evaluation), mypy/ruff issues.
 
-position: CHECKING_1
-next_role: checker
-next_handoff: "atlas-run/handoffs/S-1.2/01-builder.md"
+position: BUILDING_2
+next_role: builder
+next_handoff: "atlas-run/handoffs/S-1.2/02-checker-1.md"
 
 current:
   phase: "P1"
   story: "S-1.2"
-  builder_pass: 1           # 1-2; never decreased by a role
+  builder_pass: 2           # 1-2; never decreased by a role
   resolver_loop: 0          # 0-3; never decreased by a role
   order_version: 0          # Resolution Order version, when one exists
   phase_gate_failures: 0    # for the current phase; a second failure is a stop
