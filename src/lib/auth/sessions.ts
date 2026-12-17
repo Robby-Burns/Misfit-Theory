@@ -1,6 +1,6 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
-import { issueSessionIdentity, type ActorRole, type SessionIdentity } from './session-context';
+import { issueSessionIdentity, type SessionIdentity } from './session-context';
 import type { SessionRecord, SessionRepository } from '../db/repositories/sessions';
 
 export type { ActorRole, SessionIdentity } from './session-context';

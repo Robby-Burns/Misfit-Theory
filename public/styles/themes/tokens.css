@@ -1,0 +1,346 @@
+/**
+ * Phase 1 Semantic CSS Token Contract (D-023)
+ * Base semantic tokens — all 4 presets extend these definitions
+ * WCAG 2.1 AA contrast enforcement (>= 4.5:1 normal text) built into token values
+ */
+
+:root {
+  /* ========================================================================
+     LAYER 1 — THEME & COLORS (Semantic Surfaces, Ink, Brand, Interactive)
+     ======================================================================== */
+
+  /* Surfaces & Canvas */
+  --bg-canvas: #ffffff;
+  --bg-surface: #f8f8f8;
+  --bg-elevated: #ffffff;
+  --bg-hover: #f0f0f0;
+  --bg-active: #e8e8e8;
+
+  /* Ink & Text */
+  --text-primary: #1a1a1a;
+  --text-secondary: #4a4a4a;
+  --text-tertiary: #888888;
+  --text-inverse: #ffffff;
+  --text-on-accent: #ffffff;
+
+  /* Borders & Dividers */
+  --border-default: #e0e0e0;
+  --border-subtle: #e8e8e8;
+  --border-strong: #cccccc;
+  --border-focus: #2563eb;
+  --border-focus-offset: 2px;
+
+  /* Brand & Accent System */
+  --accent-primary: #2563eb;
+  --accent-primary-hover: #1d4ed8;
+  --accent-primary-active: #1e40af;
+  --accent-secondary: #10b981;
+  --accent-tertiary: #f59e0b;
+
+  /* Riot Red System (WCAG AA compliant variants only for body text) */
+  --brand-decorative-red: #d72626; /* Pure Riot Red — decorative/large text ONLY (>= 24px or >= 18.67px bold) */
+  --deep-riot-red: #b91c1c;        /* AA on light surfaces (5.40:1 on #F4E9DB, 6.47:1 with white) */
+  --bright-riot-red: #ff5a5a;      /* AA on dark surfaces (6.43:1 on #0B0B0B) */
+  --bright-riot-red-alt: #f25757;  /* AA on #161618 (5.40:1) */
+
+  /* Curated Accent Swatches (pre-verified AA pairs per preset) */
+  --accent-curated-1: #0d6e6e;    /* Teal — Explorer default (5.77:1 on cream) */
+  --accent-curated-2: #1d4ed8;    /* Cobalt — Explorer alt (6.39:1) */
+  --accent-curated-3: #3730a3;    /* Indigo — Adventurer (9.23:1) */
+  --accent-curated-4: #38bdf8;    /* Cyan — Challenger dark (8.68:1) */
+  --accent-curated-5: #b91c1c;    /* Deep Riot Red — cross-preset */
+  --accent-curated-6: #ff5a5a;    /* Bright Riot Red — dark mode */
+
+  /* Focus Ring (WCAG AA >= 3:1) */
+  --focus-ring: 2px solid var(--border-focus);
+  --focus-ring-offset: 2px;
+
+  /* ========================================================================
+     LAYER 2 — STATUS COLORS (Semantic + Non-Color Cues Required)
+     All pairs WCAG AA verified; icons/patterns provide non-color backup
+     ======================================================================== */
+
+  /* High Urgency / Error / Needs Review */
+  --status-high-bg: #fef2f2;
+  --status-high-fg: #991b1b;
+  --status-high-border: #fecaca;
+
+  /* Medium / Warning / Developing */
+  --status-med-bg: #fffbeb;
+  --status-med-fg: #92400e;
+  --status-med-border: #fde68a;
+
+  /* Low / Success / Proficient / Mastered / Maintenance */
+  --status-low-bg: #f0fdf4;
+  --status-low-fg: #166534;
+  --status-low-border: #bbf7d0;
+
+  /* Info / Unseen / Neutral */
+  --status-info-bg: #eff6ff;
+  --status-info-fg: #1e40af;
+  --status-info-border: #bfdbfe;
+
+  /* ========================================================================
+     LAYER 3 — TYPOGRAPHY & ERGONOMICS (Base values, presets override)
+     ======================================================================== */
+
+  /* Font Families */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  --font-display: var(--font-sans);
+
+  /* Base Typography (overridden by presets) */
+  --font-size-base: 1rem;          /* 16px default */
+  --line-height-base: 1.6;
+  --letter-spacing-base: 0;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Type Scale (relative to --font-size-base) */
+  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.8125rem);
+  --text-sm: clamp(0.875rem, 0.825rem + 0.25vw, 0.9375rem);
+  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.0625rem);
+  --text-lg: clamp(1.125rem, 1.05rem + 0.375vw, 1.25rem);
+  --text-xl: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1.35rem + 0.75vw, 2rem);
+  --text-3xl: clamp(1.875rem, 1.65rem + 1.125vw, 2.5rem);
+  --text-4xl: clamp(2.25rem, 1.95rem + 1.5vw, 3.5rem);
+
+  /* ========================================================================
+     LAYER 4 — SPACING & LAYOUT DENSITY (Controlled by --space-unit)
+     ======================================================================== */
+
+  --space-unit: 0.5rem;            /* 8px base — presets scale this */
+  --space-1: calc(var(--space-unit) * 0.5);   /* 4px */
+  --space-2: calc(var(--space-unit) * 1);     /* 8px */
+  --space-3: calc(var(--space-unit) * 1.5);   /* 12px */
+  --space-4: calc(var(--space-unit) * 2);     /* 16px */
+  --space-5: calc(var(--space-unit) * 2.5);   /* 20px */
+  --space-6: calc(var(--space-unit) * 3);     /* 24px */
+  --space-8: calc(var(--space-unit) * 4);     /* 32px */
+  --space-10: calc(var(--space-unit) * 5);    /* 40px */
+  --space-12: calc(var(--space-unit) * 6);    /* 48px */
+  --space-16: calc(var(--space-unit) * 8);    /* 64px */
+
+  /* Layout */
+  --container-max: 720px;
+  --container-wide: 1120px;
+  --header-height: 64px;
+  --sidebar-width: 320px;
+
+  /* Border Radius (presets override) */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-card: var(--radius-lg);
+  --radius-full: 9999px;
+
+  /* Touch Targets (presets override minimum) */
+  --touch-target-min: 44px;
+  --touch-target-comfortable: 48px;
+  --touch-target-spacious: 56px;
+
+  /* ========================================================================
+     LAYER 5 — MOTION & ANIMATION (Respects prefers-reduced-motion)
+     ======================================================================== */
+
+  --motion-duration: 150ms;
+  --motion-duration-fast: 75ms;
+  --motion-duration-slow: 300ms;
+  --motion-easing: ease-out;
+  --motion-easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ========================================================================
+     LAYER 6 — ENGAGEMENT STYLE (Emblems, Textures — strictly outside ACTIVE_SOLVING)
+     ======================================================================== */
+
+  --emblem-crown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'%3E%3Cpath d='M12 2L15 8.5H21L17 12.5L19 19L12 15.5L5 19L7 12.5L3 8.5H9L12 2Z'/%3E%3C/svg%3E");
+  --emblem-bolt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5'%3E%3Cpath d='M13 2L3 14h10l-1 8 10-16h-10l1-8z'/%3E%3C/svg%3E");
+  --emblem-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5'%3E%3Cpath d='M18 6L6 18M6 6l12 12'/%3E%3C/svg%3E");
+  --emblem-forward: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5'%3E%3Cpath d='M5 12h14M12 5l7 7-7 7'/%3E%3C/svg%3E");
+  --emblem-ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3C/svg%3E");
+
+  /* Texture Patterns (Engagement Layer only) */
+  --texture-clean: none;
+  --texture-paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+
+  /* ========================================================================
+     WCAG AA CONTRAST GUARD (D-021)
+     Dynamic enforcement via ThemeProvider contrast.ts
+     ======================================================================== */
+
+  /* Contrast thresholds (enforced at runtime) */
+  --contrast-aa-normal: 4.5;
+  --contrast-aa-large: 3;
+  --contrast-aaa-normal: 7;
+  --contrast-aaa-large: 4.5;
+}
+
+/* ============================================================================
+   DARK MODE BASE TOKENS (Presets provide specific dark variants)
+   ============================================================================ */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-canvas: #0b0b0b;
+    --bg-surface: #161618;
+    --bg-elevated: #1e1e22;
+    --bg-hover: #2a2a2e;
+    --bg-active: #333338;
+
+    --text-primary: #f4e9db;
+    --text-secondary: #c9c9c9;
+    --text-tertiary: #888888;
+    --text-inverse: #0b0b0b;
+
+    --border-default: #333333;
+    --border-subtle: #2a2a2e;
+    --border-strong: #444444;
+    --border-focus: #60a5fa;
+
+    --accent-primary: #60a5fa;
+    --accent-primary-hover: #93c5fd;
+    --accent-primary-active: #3b82f6;
+
+    --bright-riot-red: #f25757;
+    --accent-curated-4: #38bdf8;
+    --accent-curated-6: #f25757;
+
+    --status-high-bg: #450a0a;
+    --status-high-fg: #fca5a5;
+    --status-high-border: #7f1d1d;
+
+    --status-med-bg: #451a03;
+    --status-med-fg: #fde047;
+    --status-med-border: #713f12;
+
+    --status-low-bg: #052e16;
+    --status-low-fg: #86efac;
+    --status-low-border: #14532d;
+
+    --status-info-bg: #0c1a2a;
+    --status-info-fg: #93c5fd;
+    --status-info-border: #1e3a5f;
+  }
+}
+
+/* ============================================================================
+   REDUCED MOTION (OS-level preference)
+   ============================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration: 0ms;
+    --motion-duration-fast: 0ms;
+    --motion-duration-slow: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================================
+   BASE ELEMENT STYLES (Consume semantic tokens)
+   ============================================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+  letter-spacing: var(--letter-spacing-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  transition:
+    background-color var(--motion-duration) var(--motion-easing),
+    color var(--motion-duration) var(--motion-easing);
+}
+
+/* Focus visible — accessible across all presets */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Form elements inherit theme */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Selection styling */
+::selection {
+  background-color: color-mix(in srgb, var(--accent-primary) 30%, transparent);
+  color: var(--text-primary);
+}
+
+/* Utility classes */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Engagement Layer markers (for DOM purity enforcement) */
+[data-engagement-layer] {
+  /* Marker for LearningWorkspace purity enforcement */
+}
+
+/* Active Solving workspace state marker */
+[data-workspace-state="ACTIVE_SOLVING"] {
+  /* Pure solving environment — no engagement textures/emblems/animations */
+}
+
+/* Preset attribute selectors (applied by ThemeProvider) */
+[data-preset="explorer"] { /* Explorer tokens loaded */ }
+[data-preset="adventurer"] { /* Adventurer tokens loaded */ }
+[data-preset="challenger"] { /* Challenger tokens loaded */ }
+[data-preset="studio"] { /* Studio tokens loaded */ }
+
+[data-mode="light"] { /* Light mode active */ }
+[data-mode="dark"] { /* Dark mode active */ }
+
+[data-density="spacious"] { /* Spacious density */ }
+[data-density="balanced"] { /* Balanced density */ }
+[data-density="compact"] { /* Compact density */ }
+
+[data-motion="reduced"] { /* Reduced motion active */ }
+[data-motion="standard"] { /* Standard motion */ }
+
+[data-texture="clean"] { /* Clean engagement background */ }
+[data-texture="paper-grain"] { /* Paper grain engagement background */ }
+
+[data-emblem="crown"] { /* Crown emblem */ }
+[data-emblem="bolt"] { /* Energy Bolt emblem */ }
+[data-emblem="x"] { /* Build X emblem */ }
+[data-emblem="forward"] { /* Forward >>> emblem */ }
+[data-emblem="ring"] { /* Explore Ring emblem */ }

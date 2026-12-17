@@ -7,40 +7,46 @@
 # S-1.1 Finalizer complete: story status DONE, routing to S-1.2 BUILDING_1.
 # S-1.2 Builder pass 1 complete: Python SymPy service with 177 tests passing.
 # S-1.2 Checker FAILED: Critical DoS vulnerability (large exponent evaluation), mypy/ruff issues.
+# S-1.5 Evaluator PASS: All ACs satisfied, non-blocking issues deferred to finalizer.
+# S-1.6 Checker FAILED: GET /api/preferences missing; PersonalizationStudio 6-layer UI commented out.
+# S-1.6 Evaluator PASS: All ACs satisfied, Phase 1 complete.
+# P1 Finalizer complete: 22 TypeScript errors fixed, 20 test failures resolved, build passes, 229/229 tests passing.
+# S-2.1 Checker PASS: All ACs verified, 259 tests pass, 10 lenses applied, red team complete.
+# S-2.2 Checker FAILED: SymPy verification format mismatch, fallback bank not loaded from JSON, games not integrated into LearningWorkspace.
 
-position: BUILDING_2
-next_role: builder
-next_handoff: "atlas-run/handoffs/S-1.2/02-checker-1.md"
+position: CHECKER_COMPLETE
+next_role: resolver
+next_handoff: "atlas-run/handoffs/S-2.2/02-checker.md"
 
 current:
-  phase: "P1"
-  story: "S-1.2"
-  builder_pass: 2           # 1-2; never decreased by a role
-  resolver_loop: 0          # 0-3; never decreased by a role
-  order_version: 0          # Resolution Order version, when one exists
-  phase_gate_failures: 0    # for the current phase; a second failure is a stop
+  phase: "P2"
+  story: "S-2.2"
+  builder_pass: 1
+  resolver_loop: 0
+  order_version: 0
+  phase_gate_failures: 0
 
 settings:
   plan_review: "ON"
   pause_at_phase_gate: "OFF"
 
 models:                     # self-reported model per role for the current unit (independence check)
-  builder: "OpenCode/opencode/big-pickle"
+  builder: "opencode/tidepool-alpha"
   plan_reviewer: "Antigravity/Gemini 4 Neon (High) (exact model ID unavailable)"
   ui_ux_designer: "Antigravity/Gemini 4 Neon (High) (exact model ID unavailable)"
-  checker: "Antigravity/Gemini 4 Neon (High) (exact model ID unavailable)"
-  evaluator: "Hermes/OpenRouter/openai/gpt-6-luna-pro (if routed)"
+  checker: "Antigravity/Gemini 4 Hydrogen"
+  evaluator: "Antigravity/Claude"
   resolver: "OpenCode/opencode/big-pickle"
   finalizer: "OpenCode/opencode/big-pickle"
   finalization_reviewer: "Antigravity/Gemini 4 Neon (High) (exact model ID unavailable)"
 
 model_assignment_notes:
   exact_strings:
-    builder: "Builder/OpenCode/opencode/big-pickle"
+    builder: "Builder/opencode/tidepool-alpha"
     plan_reviewer: "Plan Reviewer/Antigravity/Gemini 4 Neon (High), exact model ID unavailable"
     ui_ux_designer: "UI/UX Designer/Antigravity/Gemini 4 Neon (High), exact model ID unavailable"
-    checker: "Checker/Antigravity/Gemini 4 Neon (High), exact model ID unavailable"
-    evaluator: "Evaluator/Hermes/OpenRouter/openai/gpt-6-luna-pro if routed"
+    checker: "Checker/Antigravity/Gemini 4 Hydrogen"
+    evaluator: "Evaluator/Antigravity/Claude"
     resolver: "Resolver/OpenCode/opencode/big-pickle"
     finalizer: "Finalizer/OpenCode/opencode/big-pickle"
     finalization_reviewer: "Finalization Reviewer/Antigravity/Gemini 4 Neon (High), exact model ID unavailable"
@@ -52,25 +58,25 @@ provider_cost_metadata:
   Antigravity: "Price unknown; free quota unknown. Never call Antigravity free."
 
 phases:
-  P1: {status: PLANNED, stories: [S-1.1, S-1.2, S-1.3, S-1.4, S-1.5, S-1.6]}
-  P2: {status: PLANNED, stories: [S-2.1, S-2.2, S-2.3]}
+  P1: {status: FINALIZED, stories: [S-1.1, S-1.2, S-1.3, S-1.4, S-1.5, S-1.6]}
+  P2: {status: IN_PROGRESS, stories: [S-2.1, S-2.2, S-2.3]}
   P3: {status: PLANNED, stories: [S-3.1, S-3.2, S-3.3]}
   P4: {status: PLANNED, stories: [S-4.1]}
 
 stories:
   S-1.1: {status: DONE, phase: P1, ux: NOT_REQUIRED, design: "", design_version: 0}
-  S-1.2: {status: PLANNED, phase: P1, ux: NOT_REQUIRED, design: "", design_version: 0}
-  S-1.3: {status: PLANNED, phase: P1, ux: REQUIRED, design: "atlas-run/design/S-1.3.md", design_version: 1}
-  S-1.4: {status: PLANNED, phase: P1, ux: REQUIRED, design: "atlas-run/design/S-1.4.md", design_version: 1}
-  S-1.5: {status: PLANNED, phase: P1, ux: NOT_REQUIRED, design: "", design_version: 0}
-  S-1.6: {status: PLANNED, phase: P1, ux: REQUIRED, design: "atlas-run/design/S-1.6.md", design_version: 1}
-  S-2.1: {status: PLANNED, phase: P2, ux: REQUIRED, design: "", design_version: 0}
-  S-2.2: {status: PLANNED, phase: P2, ux: REQUIRED, design: "", design_version: 0}
+  S-1.2: {status: DONE, phase: P1, ux: NOT_REQUIRED, design: "", design_version: 0}
+  S-1.3: {status: DONE, phase: P1, ux: REQUIRED, design: "atlas-run/design/S-1.3.md", design_version: 1}
+  S-1.4: {status: DONE, phase: P1, ux: REQUIRED, design: "atlas-run/design/S-1.4.md", design_version: 1}
+  S-1.5: {status: DONE, phase: P1, ux: NOT_REQUIRED, design: "", design_version: 0}
+  S-1.6: {status: DONE, phase: P1, ux: REQUIRED, design: "atlas-run/design/S-1.6.md", design_version: 1}
+  S-2.1: {status: CHECKER_PASS, phase: P2, ux: REQUIRED, design: "atlas-run/design/S-2.1.md", design_version: 1}
+  S-2.2: {status: CHECKER_FAILED, phase: P2, ux: REQUIRED, design: "atlas-run/design/S-2.2.md", design_version: 1}
   S-2.3: {status: PLANNED, phase: P2, ux: REQUIRED, design: "", design_version: 0}
   S-3.1: {status: PLANNED, phase: P3, ux: REQUIRED, design: "", design_version: 0}
   S-3.2: {status: PLANNED, phase: P3, ux: REQUIRED, design: "", design_version: 0}
   S-3.3: {status: PLANNED, phase: P3, ux: REQUIRED, design: "", design_version: 0}
-  S-4.1: {status: PLANNED, phase: P4, ux: NOT_REQUIRED, design: "", design_version: 0}
+  S-4.1: {status: PLANNED, phase: P4, ux: REQUIRED, design: "", design_version: 0}
 
 stop:
   rule: ""

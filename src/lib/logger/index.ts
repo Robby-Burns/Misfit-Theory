@@ -42,6 +42,7 @@ export type TelemetryEventName =
   | 'hint_escalated'
   | 'parallel_example_shown'
   | 'transfer_check_passed'
+  | 'misconception_recorded'
   | 'mastery_state_changed'
   | 'protege_session_completed'
   | 'mode_selected'
@@ -73,7 +74,15 @@ export type AuditAction =
   | 'session_created'
   | 'session_rotated'
   | 'session_revoked'
-  | 'parent_elevated';
+  | 'parent_elevated'
+  | 'preferences_updated'
+  | 'preferences_reset'
+  | 'child_profile_created'
+  | 'child_profile_updated'
+  | 'coppa_export'
+  | 'coppa_delete'
+  | 'retention_updated'
+  | 'dinner_table_acknowledged';
 
 /**
  * Audit log entry.
@@ -121,23 +130,7 @@ export interface StructuredLogger {
  * In production, this would write to a log aggregation service.
  */
 export function createConsoleLogger(): StructuredLogger {
-  const salt = process.env.LOG_CHILD_ID_SALT ?? 'misfit-theory-log-salt';
 
-  function baseFields(overrides: Partial<BaseLogFields> = {}): BaseLogFields {
-    return {
-      request_id: overrides.request_id ?? generateRequestId(),
-      timestamp: new Date().toISOString(),
-      family_id: overrides.family_id ?? null,
-      actor_role: overrides.actor_role ?? null,
-      child_id_hash: overrides.child_id_hash ? hashChildId(overrides.child_id_hash, salt) : null,
-      route_or_job: overrides.route_or_job ?? 'unknown',
-      latency_ms: overrides.latency_ms ?? 0,
-      ai_provider_model: overrides.ai_provider_model,
-      tutor_state: overrides.tutor_state,
-      verifier_type: overrides.verifier_type,
-      error_class: overrides.error_class,
-    };
-  }
 
   function log(
     level: 'info' | 'warn' | 'error',

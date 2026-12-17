@@ -1,0 +1,322 @@
+{
+  "version": "1.0",
+  "description": "Validated concept problem bank for S-2.2 fallback, shared with S-3.1",
+  "concepts": {
+    "counting-to-20": {
+      "gradeLevel": "K",
+      "subject": "math",
+      "problems": {
+        "step_builder": [
+          {
+            "problem": "Count the apples: 🍎 🍎 🍎 🍎 🍎",
+            "expectedSteps": ["Count each apple: 1, 2, 3, 4, 5", "There are 5 apples total"],
+            "stepHints": ["Point to each apple as you count", "The last number you say is the total"]
+          },
+          {
+            "problem": "Count the stars: ⭐ ⭐ ⭐ ⭐ ⭐ ⭐ ⭐",
+            "expectedSteps": ["Count each star: 1, 2, 3, 4, 5, 6, 7", "There are 7 stars total"],
+            "stepHints": ["Count slowly", "The last number is the total"]
+          }
+        ],
+        "spot_the_bug": [
+          {
+            "problem": "Count the circles: ● ● ● ●",
+            "correctSteps": ["Count each circle: 1, 2, 3, 4", "There are 4 circles total"],
+            "buggyStepIndex": 0,
+            "buggyStep": "Count each circle: 1, 2, 3, 5",
+            "bugType": "arithmetic"
+          },
+          {
+            "problem": "Count the squares: ■ ■ ■",
+            "correctSteps": ["Count each square: 1, 2, 3", "There are 3 squares total"],
+            "buggyStepIndex": 1,
+            "buggyStep": "There are 4 squares total",
+            "bugType": "arithmetic"
+          }
+        ],
+        "concept_matcher": [
+          {
+            "concept": "counting",
+            "pairs": [
+              { "left": "🍎 🍎 🍎", "right": "3" },
+              { "left": "🍌 🍌", "right": "2" },
+              { "left": "🍇 🍇 🍇 🍇", "right": "4" }
+            ],
+            "distractors": ["5", "1"]
+          }
+        ]
+      }
+    },
+    "addition-within-20": {
+      "gradeLevel": "1",
+      "subject": "math",
+      "problems": {
+        "step_builder": [
+          {
+            "problem": "Add 7 + 5 using the make-ten strategy",
+            "expectedSteps": ["7 + 5 = 7 + 3 + 2", "= 10 + 2", "= 12"],
+            "stepHints": ["How many more to make 10 from 7?", "Then add what's left"]
+          },
+          {
+            "problem": "Add 8 + 6",
+            "expectedSteps": ["8 + 6 = 8 + 2 + 4", "= 10 + 4", "= 14"],
+            "stepHints": ["Break 6 into 2 and 4", "8 + 2 = 10, then add 4"]
+          }
+        ],
+        "spot_the_bug": [
+          {
+            "problem": "Add 9 + 6 using make-ten",
+            "correctSteps": ["9 + 6 = 9 + 1 + 5", "= 10 + 5", "= 15"],
+            "buggyStepIndex": 1,
+            "buggyStep": "= 10 + 4",
+            "bugType": "arithmetic"
+          },
+          {
+            "problem": "Add 8 + 7",
+            "correctSteps": ["8 + 7 = 8 + 2 + 5", "= 10 + 5", "= 15"],
+            "buggyStepIndex": 2,
+            "buggyStep": "= 14",
+            "bugType": "arithmetic"
+          }
+        ],
+        "concept_matcher": [
+          {
+            "concept": "addition",
+            "pairs": [
+              { "left": "5 + 3", "right": "8" },
+              { "left": "7 + 6", "right": "13" },
+              { "left": "9 + 4", "right": "13" },
+              { "left": "8 + 8", "right": "16" }
+            ],
+            "distractors": ["12", "14", "15"]
+          }
+        ]
+      }
+    },
+    "multiplication-facts": {
+      "gradeLevel": "2",
+      "subject": "math",
+      "problems": {
+        "step_builder": [
+          {
+            "problem": "Calculate 6 × 7 using the distributive property",
+            "expectedSteps": ["6 × 7 = 6 × 5 + 6 × 2", "= 30 + 12", "= 42"],
+            "stepHints": ["Break 7 into 5 + 2", "6 × 5 = 30, 6 × 2 = 12"]
+          },
+          {
+            "problem": "Calculate 8 × 9",
+            "expectedSteps": ["8 × 9 = 8 × 10 - 8", "= 80 - 8", "= 72"],
+            "stepHints": ["Think 8 × 10 = 80, then subtract one group of 8"]
+          }
+        ],
+        "spot_the_bug": [
+          {
+            "problem": "Multiply 7 × 8",
+            "correctSteps": ["7 × 8 = 7 × 5 + 7 × 3", "= 35 + 21", "= 56"],
+            "buggyStepIndex": 2,
+            "buggyStep": "= 55",
+            "bugType": "arithmetic"
+          },
+          {
+            "problem": "Multiply 6 × 9",
+            "correctSteps": ["6 × 9 = 6 × 10 - 6", "= 60 - 6", "= 54"],
+            "buggyStepIndex": 1,
+            "buggyStep": "= 50 - 6",
+            "bugType": "arithmetic"
+          }
+        ],
+        "concept_matcher": [
+          {
+            "concept": "multiplication",
+            "pairs": [
+              { "left": "6 × 7", "right": "42" },
+              { "left": "8 × 8", "right": "64" },
+              { "left": "9 × 6", "right": "54" },
+              { "left": "7 × 8", "right": "56" }
+            ],
+            "distractors": ["48", "56", "63", "72"]
+          }
+        ]
+      }
+    },
+    "fraction-addition": {
+      "gradeLevel": "3",
+      "subject": "math",
+      "problems": {
+        "step_builder": [
+          {
+            "problem": "Add 1/4 + 2/4",
+            "expectedSteps": ["1/4 + 2/4 = 3/4", "The denominator stays the same"],
+            "stepHints": ["Add the numerators", "Keep the denominator"]
+          },
+          {
+            "problem": "Add 2/5 + 1/5",
+            "expectedSteps": ["2/5 + 1/5 = 3/5"],
+            "stepHints": ["Same denominator, add numerators"]
+          }
+        ],
+        "spot_the_bug": [
+          {
+            "problem": "Add 1/3 + 1/6",
+            "correctSteps": ["1/3 + 1/6 = 2/6 + 1/6", "= 3/6", "= 1/2"],
+            "buggyStepIndex": 0,
+            "buggyStep": "1/3 + 1/6 = 2/9",
+            "bugType": "operation"
+          },
+          {
+            "problem": "Add 3/8 + 2/8",
+            "correctSteps": ["3/8 + 2/8 = 5/8"],
+            "buggyStepIndex": 0,
+            "buggyStep": "3/8 + 2/8 = 5/16",
+            "bugType": "operation"
+          }
+        ],
+        "concept_matcher": [
+          {
+            "concept": "fraction addition",
+            "pairs": [
+              { "left": "1/2 + 1/4", "right": "3/4" },
+              { "left": "1/3 + 1/6", "right": "1/2" },
+              { "left": "2/5 + 1/5", "right": "3/5" },
+              { "left": "3/8 + 1/8", "right": "1/2" }
+            ],
+            "distractors": ["2/3", "4/5", "5/8"]
+          }
+        ]
+      }
+    },
+    "decimal-place-value": {
+      "gradeLevel": "4",
+      "subject": "math",
+      "problems": {
+        "step_builder": [
+          {
+            "problem": "Add 1.25 + 0.75",
+            "expectedSteps": ["Line up decimal points: 1.25 + 0.75", "Add hundredths: 5 + 5 = 10, write 0 carry 1", "Add tenths: 2 + 7 + 1 = 10, write 0 carry 1", "Add ones: 1 + 0 + 1 = 2", "Result: 2.00"],
+            "stepHints": ["Align the decimals", "Add column by column from right"]
+          }
+        ],
+        "spot_the_bug": [
+          {
+            "problem": "Add 2.5 + 1.3",
+            "correctSteps": ["2.5 + 1.3 = 3.8"],
+            "buggyStepIndex": 0,
+            "buggyStep": "2.5 + 1.3 = 3.15",
+            "bugType": "arithmetic"
+          }
+        ],
+        "concept_matcher": [
+          {
+            "concept": "decimal addition",
+            "pairs": [
+              { "left": "0.5 + 0.3", "right": "0.8" },
+              { "left": "1.2 + 0.8", "right": "2.0" },
+              { "left": "2.25 + 1.75", "right": "4.0" }
+            ],
+            "distractors": ["0.15", "1.10", "3.0"]
+          }
+        ]
+      }
+    },
+    "ratios-and-rates": {
+      "gradeLevel": "5",
+      "subject": "math",
+      "problems": {
+        "step_builder": [
+          {
+            "problem": "If 3 apples cost $1.50, how much do 5 apples cost?",
+            "expectedSteps": ["Find unit rate: $1.50 ÷ 3 = $0.50 per apple", "Multiply: $0.50 × 5 = $2.50"],
+            "stepHints": ["First find the cost of 1 apple", "Then multiply by 5"]
+          }
+        ],
+        "spot_the_bug": [
+          {
+            "problem": "If 4 pencils cost $2.00, how much do 6 pencils cost?",
+            "correctSteps": ["Unit rate: $2.00 ÷ 4 = $0.50 per pencil", "Cost for 6: $0.50 × 6 = $3.00"],
+            "buggyStepIndex": 1,
+            "buggyStep": "Cost for 6: $0.50 × 6 = $2.50",
+            "bugType": "arithmetic"
+          }
+        ],
+        "concept_matcher": [
+          {
+            "concept": "ratios and rates",
+            "pairs": [
+              { "left": "3:4 ratio", "right": "0.75" },
+              { "left": "5 apples for $2.50", "right": "$0.50 per apple" },
+              { "left": "60 miles in 2 hours", "right": "30 mph" }
+            ],
+            "distractors": ["0.5", "2.5", "20 mph"]
+          }
+        ]
+      }
+    },
+    "integer-operations": {
+      "gradeLevel": "6",
+      "subject": "math",
+      "problems": {
+        "step_builder": [
+          {
+            "problem": "Calculate -7 + 12",
+            "expectedSteps": ["Start at -7 on the number line", "Move 12 steps to the right (positive)", "Land on 5"],
+            "stepHints": ["Negative plus positive: subtract absolute values", "Keep the sign of the larger absolute value"]
+          }
+        ],
+        "spot_the_bug": [
+          {
+            "problem": "Calculate -5 + (-8)",
+            "correctSteps": ["-5 + (-8) = -13"],
+            "buggyStepIndex": 0,
+            "buggyStep": "-5 + (-8) = -3",
+            "bugType": "sign"
+          }
+        ],
+        "concept_matcher": [
+          {
+            "concept": "integer operations",
+            "pairs": [
+              { "left": "-3 + 5", "right": "2" },
+              { "left": "-7 + (-2)", "right": "-9" },
+              { "left": "4 - (-6)", "right": "10" },
+              { "left": "-5 × 3", "right": "-15" }
+            ],
+            "distractors": ["-2", "-5", "2", "15"]
+          }
+        ]
+      }
+    },
+    "linear-equations": {
+      "gradeLevel": "7",
+      "subject": "math",
+      "problems": {
+        "step_builder": [
+          {
+            "problem": "Solve 3x + 5 = 14",
+            "expectedSteps": ["3x + 5 = 14", "3x = 14 - 5", "3x = 9", "x = 9 ÷ 3", "x = 3"],
+            "stepHints": ["Undo the +5 first", "Then undo the ×3"]
+          }
+        ],
+        "spot_the_bug": [
+          {
+            "problem": "Solve 2x - 7 = 9",
+            "correctSteps": ["2x - 7 = 9", "2x = 9 + 7", "2x = 16", "x = 8"],
+            "buggyStepIndex": 1,
+            "buggyStep": "2x = 9 - 7",
+            "bugType": "sign"
+          }
+        ],
+        "concept_matcher": [
+          {
+            "concept": "linear equations",
+            "pairs": [
+              { "left": "2x + 3 = 11", "right": "x = 4" },
+              { "left": "5x - 10 = 0", "right": "x = 2" },
+              { "left": "3(x + 2) = 15", "right": "x = 3" }
+            ],
+            "distractors": ["x = 5", "x = 1", "x = 4"]
+          }
+        ]
+      }
+    }
+  }
+}

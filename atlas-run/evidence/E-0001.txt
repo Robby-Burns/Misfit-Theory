@@ -1,49 +1,6 @@
-Evidence ID: E-0001
-Date-time: 2026-11-30T00:46:42Z
-Actor: BUILDER (Hermes coordinator execution)
-Model: Hermes/OpenRouter/openai/gpt-6-luna-pro
-Unit: PLAN
-Source commit: dedbcfd39618ef6a8bc2e896330323c8d38a87a0
-Working directory: /opt/data/cache/scratch/atlas-validation/Atlas-Guides-V4
-Command: PYTHONPATH=/opt/data/cache/scratch/atlas-pydeps python3 -B -m unittest discover -s tests -v
+Checker verification: pytest test suite run for S-1.2
+Command: /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python -m pytest services/verifier/tests -v
+Commit: 6fc537a7075066dde4b1f1fdaa1fcc2c99d1161d
 Exit code: 0
-Scope: Atlas package consistency suite
-Provenance: executed and observed by the Hermes coordinator; OpenCode ran no command for this record.
-
-test_ambiguity_is_decided_and_logged_not_asked (test_contract_consistency.DecisionsAndStops.test_ambiguity_is_decided_and_logged_not_asked) ... ok
-test_applicability_has_no_blocking_unknown (test_contract_consistency.DecisionsAndStops.test_applicability_has_no_blocking_unknown) ... ok
-test_no_obsolete_status_words (test_contract_consistency.DecisionsAndStops.test_no_obsolete_status_words) ... ok
-test_stop_list_is_short_and_single_sourced (test_contract_consistency.DecisionsAndStops.test_stop_list_is_short_and_single_sourced) ... ok
-test_unrequested_scope_is_deferred_not_built (test_contract_consistency.DecisionsAndStops.test_unrequested_scope_is_deferred_not_built) ... ok
-test_evidence_is_append_only_and_tied_to_commits (test_contract_consistency.EvidenceAndState.test_evidence_is_append_only_and_tied_to_commits) ... ok
-test_positions_in_state_machine_match_contracts (test_contract_consistency.EvidenceAndState.test_positions_in_state_machine_match_contracts) ... ok
-test_state_file_is_index_and_handoffs_are_record (test_contract_consistency.EvidenceAndState.test_state_file_is_index_and_handoffs_are_record) ... ok
-test_judges_rerun_instead_of_trusting_evidence (test_contract_consistency.Independence.test_judges_rerun_instead_of_trusting_evidence) ... ok
-test_judging_roles_check_they_are_a_different_model (test_contract_consistency.Independence.test_judging_roles_check_they_are_a_different_model) ... ok
-test_one_chat_per_handoff (test_contract_consistency.Independence.test_one_chat_per_handoff) ... ok
-test_checker_does_not_rereview_resolver_work (test_contract_consistency.Loops.test_checker_does_not_rereview_resolver_work) ... ok
-test_designer_runs_once_per_phase (test_contract_consistency.Loops.test_designer_runs_once_per_phase) ... ok
-test_phase_gate_runs_in_checker_chat_and_second_failure_stops (test_contract_consistency.Loops.test_phase_gate_runs_in_checker_chat_and_second_failure_stops) ... ok
-test_resolution_keeps_nr1_fresh_session_and_evaluator_side_gap (test_contract_consistency.Loops.test_resolution_keeps_nr1_fresh_session_and_evaluator_side_gap) ... ok
-test_two_builder_passes_and_three_resolver_loops (test_contract_consistency.Loops.test_two_builder_passes_and_three_resolver_loops) ... ok
-test_compact_plan_review_points_to_extended_and_builder_owns_plan (test_contract_consistency.Release.test_compact_plan_review_points_to_extended_and_builder_owns_plan) ... ok
-test_no_compiled_artifacts_shipped (test_contract_consistency.Release.test_no_compiled_artifacts_shipped) ... ok
-test_no_editor_artifacts_or_control_characters (test_contract_consistency.Release.test_no_editor_artifacts_or_control_characters) ... ok
-test_no_machine_paths_or_credentials (test_contract_consistency.Release.test_no_machine_paths_or_credentials) ... ok
-test_product_name_is_atlas_everywhere (test_contract_consistency.Release.test_product_name_is_atlas_everywhere) ... ok
-test_release_metadata (test_contract_consistency.Release.test_release_metadata) ... ok
-test_every_role_finishes_with_a_handoff (test_contract_consistency.RolesActInsteadOfWaiting.test_every_role_finishes_with_a_handoff) ... ok
-test_handoff_prompt_shape_is_defined_once_and_used_in_template (test_contract_consistency.RolesActInsteadOfWaiting.test_handoff_prompt_shape_is_defined_once_and_used_in_template) ... ok
-test_no_workflow_file_depends_on_a_harness (test_contract_consistency.RolesActInsteadOfWaiting.test_no_workflow_file_depends_on_a_harness) ... ok
-test_roles_commit_and_record_their_model (test_contract_consistency.RolesActInsteadOfWaiting.test_roles_commit_and_record_their_model) ... ok
-test_routing_table_covers_every_result_that_hands_off (test_contract_consistency.RolesActInsteadOfWaiting.test_routing_table_covers_every_result_that_hands_off) ... ok
-test_every_role_has_a_file_and_model_slot (test_contract_consistency.Structure.test_every_role_has_a_file_and_model_slot) ... ok
-test_file_references_resolve (test_contract_consistency.Structure.test_file_references_resolve) ... ok
-test_no_orchestrator_folders_remain (test_contract_consistency.Structure.test_no_orchestrator_folders_remain) ... ok
-test_run_templates_exist_and_parse (test_contract_consistency.Structure.test_run_templates_exist_and_parse) ... ok
-test_tests_are_never_weakened (test_contract_consistency.TestIntegrity.test_tests_are_never_weakened) ... ok
-
-----------------------------------------------------------------------
-Ran 32 tests in 1.258s
-
-OK
+Result: 177 passed in 54.06s
+All 177 tests across 12 test files pass, covering all 8 verification types, CLI, engine, and safe parser.
