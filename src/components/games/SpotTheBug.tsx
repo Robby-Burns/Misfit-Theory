@@ -2,7 +2,6 @@
 
 import React, { useState, useCallback, useRef } from 'react';
 import { GameRoundWrapper } from './GameRoundWrapper';
-import { InlineMathSymbolKeypad } from '@/components/homework';
 
 export interface SpotTheBugProps {
   round: {
@@ -23,8 +22,8 @@ export interface SpotTheBugProps {
   isLoading: boolean;
   verificationStatus: 'pending_verification' | 'verified_correct' | 'verified_incorrect' | 'syntax_error' | 'unverified_manual_review' | 'verification_unavailable';
   verificationFeedback?: string;
-  canonicalForm?: string;
-  expectedCanonical?: string;
+  _canonicalForm?: string;
+  _expectedCanonical?: string;
   onRetryVerification: () => Promise<void>;
 }
 
@@ -36,8 +35,8 @@ export function SpotTheBug({
   isLoading,
   verificationStatus,
   verificationFeedback,
-  canonicalForm,
-  expectedCanonical,
+  _canonicalForm,
+  _expectedCanonical,
   onRetryVerification,
 }: SpotTheBugProps) {
   const [selectedStepIndex, setSelectedStepIndex] = useState<number | null>(null);
@@ -52,10 +51,10 @@ export function SpotTheBug({
 
   const handleSubmit = async () => {
     if (selectedStepIndex === null || isLoading) return;
-
+    
     const key = generateIdempotencyKey();
     idempotencyKeyRef.current = key;
-
+    
     if (typeof window !== 'undefined') {
       const recoveryKey = `mt:recovery:${round.conceptId}:${Date.now()}:${key}`;
       localStorage.setItem(recoveryKey, JSON.stringify({
@@ -64,7 +63,7 @@ export function SpotTheBug({
         conceptId: round.conceptId,
       }));
     }
-
+    
     await onSubmit(selectedStepIndex, key);
   };
 
@@ -113,6 +112,23 @@ export function SpotTheBug({
               <button
                 key={index}
                 onClick={() => !isLoading && setSelectedStepIndex(index)}
+                onKeyDown={(e) => {
+                  if (isLoading || revealedBug) return;
+                  if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    setSelectedStepIndex(i => Math.min((i ?? -1) + 1, displaySteps.length - 1));
+                  } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    setSelectedStepIndex(i => Math.max((i ?? displaySteps.length) - 1, 0));
+                  } else if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    // Already handled by onClick via keyboard
+                  }
+                }}
+                tabIndex={0}
+                role="radio"
+                aria-checked={selectedStepIndex === index}
+                aria-label={`Step ${index + 1}: ${step}`}
                 className={`w-full text-left p-4 rounded-lg border transition-all ${
                   selectedStepIndex === index 
                     ? 'ring-2' 
@@ -179,22 +195,26 @@ export function SpotTheBug({
           </div>
         )}
 
-        {/* Verification Feedback */}
+        {/* Verification Feedback with aria-live */}
         {verificationStatus !== 'pending_verification' && verificationStatus !== 'unverified_manual_review' && (
-          <div className="mb-4 p-3 rounded-lg border text-sm"
-               style={{
-                 backgroundColor: verificationStatus === 'verified_correct' 
-                   ? 'var(--color-success)10' 
-                   : verificationStatus === 'verified_incorrect' 
-                     ? 'var(--color-error)10' 
-                     : 'var(--color-warning)10',
-                 borderColor: verificationStatus === 'verified_correct' 
-                   ? 'var(--color-success)' 
-                   : verificationStatus === 'verified_incorrect' 
-                     ? 'var(--color-error)' 
-                     : 'var(--color-warning)',
-                 color: 'var(--text-primary)',
-               }}
+          <div 
+            className="mb-4 p-3 rounded-lg border text-sm"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            style={{
+              backgroundColor: verificationStatus === 'verified_correct' 
+                ? 'var(--color-success)10' 
+                : verificationStatus === 'verified_incorrect' 
+                  ? 'var(--color-error)10' 
+                  : 'var(--color-warning)10',
+              borderColor: verificationStatus === 'verified_correct' 
+                ? 'var(--color-success)' 
+                : verificationStatus === 'verified_incorrect' 
+                  ? 'var(--color-error)' 
+                  : 'var(--color-warning)',
+              color: 'var(--text-primary)',
+            }}
           >
             {verificationFeedback || (
               verificationStatus === 'verified_correct' 

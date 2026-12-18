@@ -7,7 +7,6 @@ import {
   checkTransferDistinctness,
   CONCEPT_ALIASES,
 } from '../validator';
-import { stepBuilderRoundSchema, spotTheBugRoundSchema, conceptMatcherRoundSchema } from '../schemas';
 
 // Mock the verification client
 vi.mock('@/lib/verification/client', () => ({

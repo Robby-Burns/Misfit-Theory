@@ -4,6 +4,7 @@ import { StepBuilder } from '../StepBuilder';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 
+// eslint-disable-next-line no-secrets/no-secrets
 // Mock InlineMathSymbolKeypad
 vi.mock('@/components/homework', () => ({
   InlineMathSymbolKeypad: ({ onInsertSymbol, disabled, symbols, ariaLabel }: any) => 
@@ -48,7 +49,7 @@ describe('StepBuilder (S-2.2)', () => {
     global.Element = window.Element;
     global.Node = window.Node;
     
-    window.getComputedStyle = vi.fn((el: Element) => ({
+    window.getComputedStyle = vi.fn(( _el: Element) => ({
       animationName: 'none',
       getPropertyValue: () => '',
     }));
@@ -101,7 +102,7 @@ describe('StepBuilder (S-2.2)', () => {
   });
 
   it('renders step hints placeholder in the component (hints appear after requesting)', () => {
-    const root = renderStepBuilder();
+    renderStepBuilder();
     // Hints are only shown after requesting a hint (showHints state)
     // The component has the hint data in the round payload
     expect(mockRound.payload.stepHints).toEqual(['How many more to make 10?', 'Add the remaining', 'Final answer']);

@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { GameRoundWrapper } from './GameRoundWrapper';
-import { InlineMathSymbolKeypad } from '@/components/homework';
 
 export interface ConceptMatcherProps {
   round: {
@@ -21,8 +20,8 @@ export interface ConceptMatcherProps {
   isLoading: boolean;
   verificationStatus: 'pending_verification' | 'verified_correct' | 'verified_incorrect' | 'syntax_error' | 'unverified_manual_review' | 'verification_unavailable';
   verificationFeedback?: string;
-  canonicalForm?: string;
-  expectedCanonical?: string;
+  _canonicalForm?: string;
+  _expectedCanonical?: string;
   onRetryVerification: () => Promise<void>;
 }
 
@@ -34,8 +33,8 @@ export function ConceptMatcher({
   isLoading,
   verificationStatus,
   verificationFeedback,
-  canonicalForm,
-  expectedCanonical,
+  _canonicalForm,
+  _expectedCanonical,
   onRetryVerification,
 }: ConceptMatcherProps) {
   const [matches, setMatches] = useState<Record<string, string>>({});
@@ -43,7 +42,12 @@ export function ConceptMatcher({
   const [showHint, setShowHint] = useState(false);
   const [revealedAnswers, setRevealedAnswers] = useState(false);
   const [draggedItem, setDraggedItem] = useState<{ side: 'left' | 'right'; value: string } | null>(null);
+  const [focusedLeftIndex, setFocusedLeftIndex] = useState<number | null>(null);
+  const [focusedRightIndex, setFocusedRightIndex] = useState<number | null>(null);
+  const [selectedLeftValue, setSelectedLeftValue] = useState<string | null>(null);
   const idempotencyKeyRef = useRef(`ik_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`);
+  const leftItemsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const rightItemsRef = useRef<(HTMLDivElement | null)[]>([]);
 
   const generateIdempotencyKey = useCallback(() => {
     return `ik_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
@@ -104,13 +108,73 @@ export function ConceptMatcher({
     });
   }, []);
 
+  // Keyboard-accessible match creation
+  const handleKeyDownLeft = useCallback((e: React.KeyboardEvent, index: number, leftValue: string) => {
+    if (isLoading) return;
+    
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (selectedLeftValue === leftValue) {
+        // Already selected, now need to select right item
+        setFocusedRightIndex(0);
+        rightItemsRef.current[0]?.focus();
+      } else {
+        setSelectedLeftValue(leftValue);
+        setFocusedLeftIndex(index);
+      }
+    } else if (e.key === 'Escape') {
+      setSelectedLeftValue(null);
+      setFocusedLeftIndex(null);
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const newIndex = e.key === 'ArrowDown' 
+        ? Math.min(index + 1, leftItems.current.length - 1)
+        : Math.max(index - 1, 0);
+      setFocusedLeftIndex(newIndex);
+      leftItemsRef.current[newIndex]?.focus();
+    }
+  }, [selectedLeftValue, isLoading]);
+
+  const handleKeyDownRight = useCallback((e: React.KeyboardEvent, index: number, rightValue: string) => {
+    if (isLoading || !selectedLeftValue) return;
+    
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      // Create match
+      setMatches(prev => {
+        const newMatches = { ...prev };
+        Object.keys(newMatches).forEach(key => {
+          if (newMatches[key] === rightValue) {
+            delete newMatches[key];
+          }
+        });
+        newMatches[selectedLeftValue] = rightValue;
+        return newMatches;
+      });
+      setSelectedLeftValue(null);
+      setFocusedLeftIndex(null);
+      setFocusedRightIndex(null);
+    } else if (e.key === 'Escape') {
+      setSelectedLeftValue(null);
+      setFocusedLeftIndex(null);
+      setFocusedRightIndex(null);
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const newIndex = e.key === 'ArrowDown'
+        ? Math.min(index + 1, rightItems.current.length - 1)
+        : Math.max(index - 1, 0);
+      setFocusedRightIndex(newIndex);
+      rightItemsRef.current[newIndex]?.focus();
+    }
+  }, [selectedLeftValue, isLoading]);
+
   const handleSubmit = async () => {
     const matchArray = Object.entries(matches).map(([left, right]) => ({ left, right }));
     if (matchArray.length === 0 || isLoading) return;
-
+    
     const key = generateIdempotencyKey();
     idempotencyKeyRef.current = key;
-
+    
     if (typeof window !== 'undefined') {
       const recoveryKey = `mt:recovery:${round.conceptId}:${Date.now()}:${key}`;
       localStorage.setItem(recoveryKey, JSON.stringify({
@@ -119,7 +183,7 @@ export function ConceptMatcher({
         conceptId: round.conceptId,
       }));
     }
-
+    
     await onSubmit(matchArray, key);
   };
 
@@ -139,7 +203,6 @@ export function ConceptMatcher({
 
   // Calculate correct matches for verification display
   const correctMatches = new Map(round.payload.pairs.map(p => [p.left, p.right]));
-  const userMatches = new Map(Object.entries(matches));
 
   return (
     <GameRoundWrapper isActiveSolving={isActiveSolving} className="flex-1 flex flex-col">
@@ -168,24 +231,34 @@ export function ConceptMatcher({
                 const matchedRight = matches[item];
                 const isCorrect = matchedRight && correctMatches.get(item) === matchedRight;
                 const isIncorrect = matchedRight && correctMatches.get(item) !== matchedRight;
+                const isFocused = focusedLeftIndex === index;
+                const isSelected = selectedLeftValue === item;
                 
                 return (
                   <div
                     key={index}
+                    ref={el => { leftItemsRef.current[index] = el; }}
                     draggable={!isLoading && !revealedAnswers}
-                    onDragStart={(e) => handleDragStart('left', item)}
+                    onDragStart={(_e) => handleDragStart('left', item)}
                     onDragOver={handleDragOver}
-                    onDrop={(e) => { e.preventDefault(); handleDrop('left', item); }}
-                    className={`p-3 rounded-lg border transition-all cursor-grab ${
+                    onDrop={(_e) => { _e.preventDefault(); handleDrop('left', item); }}
+                    onKeyDown={(e) => handleKeyDownLeft(e, index, item)}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`Concept: ${item}. ${matchedRight ? `Matched with ${matchedRight}` : 'Press Enter to select for matching'}`}
+                    aria-pressed={isSelected}
+                    className={`p-3 rounded-lg border transition-all cursor-grab focus:outline-none focus:ring-2 ${
                       matchedRight ? 'ring-2' : ''
                     }`}
                     style={{
                       backgroundColor: 'var(--bg-primary)',
                       borderColor: isCorrect ? 'var(--color-success)' 
                         : isIncorrect ? 'var(--color-error)' 
+                        : isSelected ? 'var(--color-primary)'
                         : matchedRight ? 'var(--color-primary)' 
+                        : isFocused ? 'var(--color-primary)'
                         : 'var(--border-default)',
-                      borderWidth: matchedRight ? '2px' : '1px',
+                      borderWidth: matchedRight || isSelected || isFocused ? '2px' : '1px',
                       opacity: revealedAnswers && !matchedRight ? 0.5 : 1,
                     }}
                   >
@@ -236,24 +309,33 @@ export function ConceptMatcher({
                 const matchedLeft = Object.entries(matches).find(([, right]) => right === item)?.[0];
                 const isCorrect = matchedLeft && correctMatches.get(matchedLeft) === item;
                 const isIncorrect = matchedLeft && correctMatches.get(matchedLeft) !== item;
+                const isFocused = focusedRightIndex === index;
+                const isSelected = selectedLeftValue !== null;
                 
                 return (
                   <div
                     key={index}
+                    ref={el => { rightItemsRef.current[index] = el; }}
                     draggable={!isLoading && !revealedAnswers}
-                    onDragStart={(e) => handleDragStart('right', item)}
+                    onDragStart={(_e) => handleDragStart('right', item)}
                     onDragOver={handleDragOver}
-                    onDrop={(e) => { e.preventDefault(); handleDrop('right', item); }}
-                    className={`p-3 rounded-lg border transition-all cursor-grab ${
+                    onDrop={(_e) => { _e.preventDefault(); handleDrop('right', item); }}
+                    onKeyDown={(e) => handleKeyDownRight(e, index, item)}
+                    tabIndex={selectedLeftValue !== null ? 0 : -1}
+                    role="button"
+                    aria-label={`Answer: ${item}. ${isSelected ? 'Press Enter to match with selected concept' : 'Select a concept on the left first'}`}
+                    className={`p-3 rounded-lg border transition-all cursor-grab focus:outline-none focus:ring-2 ${
                       matchedLeft ? 'ring-2' : ''
                     }`}
                     style={{
                       backgroundColor: 'var(--bg-primary)',
                       borderColor: isCorrect ? 'var(--color-success)' 
                         : isIncorrect ? 'var(--color-error)' 
+                        : isSelected ? 'var(--color-primary)'
                         : matchedLeft ? 'var(--color-primary)' 
+                        : isFocused ? 'var(--color-primary)'
                         : 'var(--border-default)',
-                      borderWidth: matchedLeft ? '2px' : '1px',
+                      borderWidth: matchedLeft || isSelected || isFocused ? '2px' : '1px',
                       opacity: revealedAnswers && !matchedLeft ? 0.5 : 1,
                     }}
                   >
@@ -284,6 +366,13 @@ export function ConceptMatcher({
           </div>
         </div>
 
+        {/* Keyboard Instructions */}
+        {(selectedLeftValue !== null) && (
+          <div className="mb-4 p-2 rounded text-xs" style={{ backgroundColor: 'var(--color-primary)10', color: 'var(--color-primary)' }}>
+            Selected: <strong>{selectedLeftValue}</strong> — Use ↑↓ to navigate, Enter to match, Esc to cancel
+          </div>
+        )}
+
         {/* Hint Area */}
         {showHint && (
           <div className="mb-4 p-3 rounded-lg text-sm" style={{ backgroundColor: 'var(--color-stage-hint)15', borderColor: 'var(--color-stage-hint)', borderWidth: '1px' }}>
@@ -296,22 +385,26 @@ export function ConceptMatcher({
           </div>
         )}
 
-        {/* Verification Feedback */}
+        {/* Verification Feedback with aria-live */}
         {verificationStatus !== 'pending_verification' && verificationStatus !== 'unverified_manual_review' && (
-          <div className="mb-4 p-3 rounded-lg border text-sm"
-               style={{
-                 backgroundColor: verificationStatus === 'verified_correct' 
-                   ? 'var(--color-success)10' 
-                   : verificationStatus === 'verified_incorrect' 
-                     ? 'var(--color-error)10' 
-                     : 'var(--color-warning)10',
-                 borderColor: verificationStatus === 'verified_correct' 
-                   ? 'var(--color-success)' 
-                   : verificationStatus === 'verified_incorrect' 
-                     ? 'var(--color-error)' 
-                     : 'var(--color-warning)',
-                 color: 'var(--text-primary)',
-               }}
+          <div 
+            className="mb-4 p-3 rounded-lg border text-sm"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            style={{
+              backgroundColor: verificationStatus === 'verified_correct' 
+                ? 'var(--color-success)10' 
+                : verificationStatus === 'verified_incorrect' 
+                  ? 'var(--color-error)10' 
+                  : 'var(--color-warning)10',
+              borderColor: verificationStatus === 'verified_correct' 
+                ? 'var(--color-success)' 
+                : verificationStatus === 'verified_incorrect' 
+                  ? 'var(--color-error)' 
+                  : 'var(--color-warning)',
+              color: 'var(--text-primary)',
+            }}
           >
             {verificationFeedback || (
               verificationStatus === 'verified_correct' 

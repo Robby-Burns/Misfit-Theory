@@ -12,9 +12,21 @@ interface SessionData {
   hints: HintMessage[];
 }
 
+interface EconomyData {
+  points: number;
+  coins: number;
+  streak: {
+    currentStreak: number;
+    longestStreak: number;
+    isPaused: boolean;
+    hasGap: boolean;
+  };
+}
+
 export default function WorkspacePage({ params }: { params: Promise<{ sessionId: string }> }) {
   const [sessionId, setSessionId] = useState<string>('');
   const [sessionData, setSessionData] = useState<SessionData | null>(null);
+  const [economyData, setEconomyData] = useState<EconomyData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [verificationStatus, setVerificationStatus] = useState<VerificationStatus>('unverified_manual_review');
@@ -50,13 +62,46 @@ export default function WorkspacePage({ params }: { params: Promise<{ sessionId:
     }
   }, [sessionId]);
 
+  // Fetch economy data
+  const fetchEconomy = useCallback(async () => {
+    if (!sessionId) return;
+    
+    try {
+      const [balanceRes, trophiesRes] = await Promise.all([
+        fetch('/api/economy/balance'),
+        fetch('/api/economy/trophies'),
+      ]);
+      
+      if (balanceRes.ok) {
+        const balanceData = await balanceRes.json();
+        
+        // Calculate streak from trophy dates (simplified)
+        const trophiesData = trophiesRes.ok ? await trophiesRes.json() : { trophies: [] };
+        const trophyDates = trophiesData.trophies?.map((t: { earnedAt: string }) => new Date(t.earnedAt)) || [];
+        
+        // Simple streak calculation based on trophy activity
+        const { calculateStreak } = await import('@/lib/economy/streak');
+        const streak = calculateStreak(trophyDates, new Date());
+        
+        setEconomyData({
+          points: balanceData.points || 0,
+          coins: balanceData.coins || 0,
+          streak,
+        });
+      }
+    } catch (err) {
+      console.error('Failed to fetch economy data:', err);
+    }
+  }, [sessionId]);
+
   useEffect(() => {
     params.then(p => setSessionId(p.sessionId));
   }, []);
 
   useEffect(() => {
     fetchSession();
-  }, [fetchSession]);
+    fetchEconomy();
+  }, [fetchSession, fetchEconomy]);
 
   // Poll for session updates (for real-time state sync)
   useEffect(() => {
@@ -64,10 +109,11 @@ export default function WorkspacePage({ params }: { params: Promise<{ sessionId:
     
     const interval = setInterval(() => {
       fetchSession();
+      fetchEconomy();
     }, 5000); // Poll every 5 seconds
     
     return () => clearInterval(interval);
-  }, [sessionId, fetchSession]);
+  }, [sessionId, fetchSession, fetchEconomy]);
 
   // API call helpers
   const apiCall = async (endpoint: string, body: unknown) => {
@@ -107,6 +153,9 @@ export default function WorkspacePage({ params }: { params: Promise<{ sessionId:
           tutorSession: result.tutorSession,
         } : null);
       }
+      
+      // Refresh economy after attempt (might have earned coins/points)
+      fetchEconomy();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to submit attempt');
     } finally {
@@ -150,9 +199,6 @@ export default function WorkspacePage({ params }: { params: Promise<{ sessionId:
         message,
         expected_answer: sessionData?.tutorSession.currentProblem.expected_answer,
       });
-      
-      // The LearningWorkspace manages its own coachResponse state
-      // In a real implementation, we'd use a context or state management
     } catch (err) {
       console.error('Failed to ask coach:', err);
     }
@@ -195,8 +241,6 @@ export default function WorkspacePage({ params }: { params: Promise<{ sessionId:
   };
 
   const handleRetryVerification = async () => {
-    // Re-submit the last answer (would need to track it)
-    // For now, just re-fetch
     fetchSession();
   };
 
@@ -258,6 +302,7 @@ export default function WorkspacePage({ params }: { params: Promise<{ sessionId:
       onRequestParallelExample={handleRequestParallelExample}
       onReturnToOriginal={handleReturnToOriginal}
       onRetryVerification={handleRetryVerification}
+      economy={economyData || undefined}
     />
   );
 }

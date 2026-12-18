@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { GameRoundWrapper } from './GameRoundWrapper';
 import { InlineMathSymbolKeypad } from '@/components/homework';
 
@@ -102,10 +102,10 @@ export function StepBuilder({
 
   const handleSubmit = async () => {
     if (steps.every(s => !s.trim()) || isLoading) return;
-
+    
     const key = generateIdempotencyKey();
     idempotencyKeyRef.current = key;
-
+    
     if (typeof window !== 'undefined') {
       const recoveryKey = `mt:recovery:${round.conceptId}:${Date.now()}:${key}`;
       localStorage.setItem(recoveryKey, JSON.stringify({
@@ -114,7 +114,7 @@ export function StepBuilder({
         conceptId: round.conceptId,
       }));
     }
-
+    
     await onSubmit(steps.map(s => s.trim()), key);
   };
 
@@ -253,22 +253,26 @@ export function StepBuilder({
           />
         </div>
 
-        {/* Verification Feedback */}
+        {/* Verification Feedback with aria-live */}
         {verificationStatus !== 'pending_verification' && verificationStatus !== 'unverified_manual_review' && (
-          <div className="mb-4 p-3 rounded-lg border text-sm"
-               style={{
-                 backgroundColor: verificationStatus === 'verified_correct' 
-                   ? 'var(--color-success)10' 
-                   : verificationStatus === 'verified_incorrect' 
-                     ? 'var(--color-error)10' 
-                     : 'var(--color-warning)10',
-                 borderColor: verificationStatus === 'verified_correct' 
-                   ? 'var(--color-success)' 
-                   : verificationStatus === 'verified_incorrect' 
-                     ? 'var(--color-error)' 
-                     : 'var(--color-warning)',
-                 color: 'var(--text-primary)',
-               }}
+          <div 
+            className="mb-4 p-3 rounded-lg border text-sm"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            style={{
+              backgroundColor: verificationStatus === 'verified_correct' 
+                ? 'var(--color-success)10' 
+                : verificationStatus === 'verified_incorrect' 
+                  ? 'var(--color-error)10' 
+                  : 'var(--color-warning)10',
+              borderColor: verificationStatus === 'verified_correct' 
+                ? 'var(--color-success)' 
+                : verificationStatus === 'verified_incorrect' 
+                  ? 'var(--color-error)' 
+                  : 'var(--color-warning)',
+              color: 'var(--text-primary)',
+            }}
           >
             {verificationFeedback || (
               verificationStatus === 'verified_correct' ? 'Correct! Well done.' :

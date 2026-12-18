@@ -22,7 +22,9 @@ import {
   type ConceptMatcherRound,
 } from './schemas';
 
-import { verify, type VerificationInput, type VerificationResult } from '@/lib/verification/client';
+import { verify, type VerificationInput } from '@/lib/verification/client';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 
 // ============ Concept Aliases (seeded from DB) ============
 // In production, this would be loaded from the database
@@ -142,8 +144,8 @@ async function verifyAnswers(round: GameRound): Promise<{ success: boolean; erro
         verificationInput = {
           problem_id: `step_builder_${sbRound.conceptId}_${Date.now()}`,
           verification_type: 'ordered_steps',
-          student_answer: sbRound.payload.expectedSteps.join(' -> '),
-          expected_answer: sbRound.payload.expectedSteps.join(' -> '),
+          student_answer: sbRound.payload.expectedSteps.join('; '),
+          expected_answer: sbRound.payload.expectedSteps.join('; '),
           metadata: { steps: sbRound.payload.expectedSteps },
         };
         break;
@@ -154,8 +156,8 @@ async function verifyAnswers(round: GameRound): Promise<{ success: boolean; erro
         verificationInput = {
           problem_id: `spot_the_bug_${stbRound.conceptId}_${Date.now()}`,
           verification_type: 'ordered_steps',
-          student_answer: stbRound.payload.correctSteps.join(' -> '),
-          expected_answer: stbRound.payload.correctSteps.join(' -> '),
+          student_answer: stbRound.payload.correctSteps.join('; '),
+          expected_answer: stbRound.payload.correctSteps.join('; '),
           metadata: { steps: stbRound.payload.correctSteps },
         };
         break;
@@ -250,6 +252,116 @@ function arraysEqual(a: number[], b: number[]): boolean {
   return a.every((val, i) => val === b[i]);
 }
 
+// Cache for problem bank
+let problemBankCache: Record<string, GameRound[]> | null = null;
+
+async function loadProblemBank(): Promise<Record<string, GameRound[]>> {
+  const filePath = path.join(process.cwd(), 'evals', 'golden-protege-transfer.json');
+  const fileContent = await fs.readFile(filePath, 'utf-8');
+  const data = JSON.parse(fileContent);
+
+  const problemBank: Record<string, GameRound[]> = {};
+
+  for (const [conceptId, conceptData] of Object.entries(data.concepts)) {
+    const concept = conceptData as {
+      gradeLevel: string;
+      subject: string;
+      problems: {
+        step_builder: Array<{ problem: string; expectedSteps: string[]; stepHints?: string[] }>;
+        spot_the_bug: Array<{ problem: string; correctSteps: string[]; buggyStepIndex: number; buggyStep: string; bugType: 'arithmetic' | 'sign' | 'operation' | 'logic' | 'unit' }>;
+        concept_matcher: Array<{ concept: string; pairs: Array<{ left: string; right: string }>; distractors?: string[] }>;
+      };
+    };
+
+    const gradeLevel = concept.gradeLevel;
+    const difficulty = 'Explorer';
+
+    const rounds: GameRound[] = [];
+
+    // Transform step_builder problems
+    for (const pb of concept.problems.step_builder) {
+      rounds.push({
+        conceptId,
+        gradeLevel,
+        difficulty: difficulty as 'Explorer' | 'Adventurer' | 'Challenger' | 'Studio',
+        type: 'step_builder',
+        payload: {
+          problem: pb.problem,
+          expectedSteps: pb.expectedSteps,
+          stepHints: pb.stepHints,
+          verificationType: 'ordered_steps',
+        },
+        metadata: {
+          generatedAt: new Date().toISOString(),
+          generatorVersion: 'problem-bank-1.0',
+          validationPassed: true,
+          retryCount: 0,
+          fallbackUsed: false,
+        },
+      });
+    }
+
+    // Transform spot_the_bug problems
+    for (const pb of concept.problems.spot_the_bug) {
+      rounds.push({
+        conceptId,
+        gradeLevel,
+        difficulty: difficulty as 'Explorer' | 'Adventurer' | 'Challenger' | 'Studio',
+        type: 'spot_the_bug',
+        payload: {
+          problem: pb.problem,
+          correctSteps: pb.correctSteps,
+          buggyStepIndex: pb.buggyStepIndex,
+          buggyStep: pb.buggyStep,
+          bugType: pb.bugType,
+          verificationType: 'ordered_steps',
+        },
+        metadata: {
+          generatedAt: new Date().toISOString(),
+          generatorVersion: 'problem-bank-1.0',
+          validationPassed: true,
+          retryCount: 0,
+          fallbackUsed: false,
+        },
+      });
+    }
+
+    // Transform concept_matcher problems
+    for (const pb of concept.problems.concept_matcher) {
+      rounds.push({
+        conceptId,
+        gradeLevel,
+        difficulty: difficulty as 'Explorer' | 'Adventurer' | 'Challenger' | 'Studio',
+        type: 'concept_matcher',
+        payload: {
+          concept: pb.concept,
+          pairs: pb.pairs,
+          distractors: pb.distractors,
+          verificationType: 'multiple_choice',
+        },
+        metadata: {
+          generatedAt: new Date().toISOString(),
+          generatorVersion: 'problem-bank-1.0',
+          validationPassed: true,
+          retryCount: 0,
+          fallbackUsed: false,
+        },
+      });
+    }
+
+    problemBank[conceptId] = rounds;
+  }
+
+  return problemBank;
+}
+
+async function getProblemBank(): Promise<Record<string, GameRound[]>> {
+  if (!problemBankCache) {
+    problemBankCache = await loadProblemBank();
+  }
+  return problemBankCache;
+}
+
 /**
  * Main Validation Pipeline
  * Runs all stages with retry logic and fallback
@@ -259,9 +371,8 @@ export async function validateGameRound(
   config: Partial<ValidationPipelineConfig> = {}
 ): Promise<ValidationResult<GameRound>> {
   const mergedConfig = { ...DEFAULT_VALIDATION_CONFIG, ...config };
-  let currentRound = round;
+  const currentRound = round;
   let retryCount = 0;
-  let fallbackUsed = false;
   let lastErrors: ValidationError[] = [];
   
   while (retryCount <= mergedConfig.maxRetries) {
@@ -357,31 +468,114 @@ export async function validateGameRound(
 
 /**
  * Fallback to validated concept problem bank
+ * Loads from evals/golden-protege-transfer.json and respects requested game type
  */
 async function getFallbackProblem(round: unknown): Promise<GameRound | null> {
   if (typeof round === 'object' && round !== null && 'conceptId' in round) {
     const conceptId = (round as Record<string, unknown>).conceptId as string;
     const gradeLevel = ((round as Record<string, unknown>).gradeLevel as string) || 'K';
     const difficulty = ((round as Record<string, unknown>).difficulty as string) || 'Explorer';
+    const requestedType = ('type' in round && typeof (round as Record<string, unknown>).type === 'string')
+      ? (round as Record<string, unknown>).type as 'step_builder' | 'spot_the_bug' | 'concept_matcher'
+      : undefined;
     
-    return {
+    try {
+      const problemBank = await getProblemBank();
+      const problems = problemBank[conceptId];
+      
+      if (problems && problems.length > 0) {
+        // Filter by grade and difficulty
+        const filtered = problems.filter(p => 
+          p.gradeLevel === gradeLevel && p.difficulty === difficulty
+        );
+        
+        // If type specified, filter by type
+        const pool = requestedType
+          ? filtered.filter(p => p.type === requestedType)
+          : filtered;
+        
+        const finalPool = pool.length > 0 ? pool : filtered;
+        if (finalPool.length > 0) {
+          // Return a random problem from the pool
+          return finalPool[Math.floor(Math.random() * finalPool.length)];
+        }
+      }
+    } catch {
+      // If loading fails, fall through to minimal fallback
+    }
+    
+    // Concept not in problem bank or loading failed - return minimal valid round as last resort
+    // Create type-specific payload based on requestedType
+    const baseMetadata = {
+      generatedAt: new Date().toISOString(),
+      generatorVersion: 'fallback-1.0',
+      validationPassed: true,
+      retryCount: 0,
+      fallbackUsed: true,
+    };
+    
+    const baseFields = {
       conceptId,
       gradeLevel,
       difficulty: difficulty as 'Explorer' | 'Adventurer' | 'Challenger' | 'Studio',
-      type: 'step_builder',
-      payload: {
-        problem: 'Solve step by step',
-        expectedSteps: ['Step 1', 'Step 2'],
-        verificationType: 'ordered_steps',
-      },
-      metadata: {
-        generatedAt: new Date().toISOString(),
-        generatorVersion: 'fallback-1.0',
-        validationPassed: true,
-        retryCount: 0,
-        fallbackUsed: true,
-      },
     };
+    
+    switch (requestedType) {
+      case 'step_builder':
+        return {
+          ...baseFields,
+          type: 'step_builder' as const,
+          payload: {
+            problem: 'Solve step by step',
+            expectedSteps: ['Step 1', 'Step 2'],
+            verificationType: 'ordered_steps' as const,
+          },
+          metadata: baseMetadata,
+        };
+      
+      case 'spot_the_bug':
+        return {
+          ...baseFields,
+          type: 'spot_the_bug' as const,
+          payload: {
+            problem: 'Find the bug',
+            correctSteps: ['Step 1', 'Step 2'],
+            buggyStepIndex: 0,
+            buggyStep: 'Buggy step',
+            bugType: 'arithmetic' as const,
+            verificationType: 'ordered_steps' as const,
+          },
+          metadata: baseMetadata,
+        };
+      
+      case 'concept_matcher':
+        return {
+          ...baseFields,
+          type: 'concept_matcher' as const,
+          payload: {
+            concept: 'concept',
+            pairs: [
+              { left: 'Item 1', right: 'Match 1' },
+              { left: 'Item 2', right: 'Match 2' },
+              { left: 'Item 3', right: 'Match 3' },
+            ],
+            verificationType: 'multiple_choice' as const,
+          },
+          metadata: baseMetadata,
+        };
+      
+      default:
+        return {
+          ...baseFields,
+          type: 'step_builder' as const,
+          payload: {
+            problem: 'Solve step by step',
+            expectedSteps: ['Step 1', 'Step 2'],
+            verificationType: 'ordered_steps' as const,
+          },
+          metadata: baseMetadata,
+        };
+    }
   }
   
   return null;

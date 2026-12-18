@@ -54,12 +54,14 @@ describe('GameRoundWrapper (S-2.2) - DOM Purity Enforcement', () => {
     return wrapper.firstElementChild as HTMLElement;
   }
 
-  it('renders with data-workspace-state="ACTIVE_SOLVING" when isActiveSolving=true', () => {
+  // eslint-disable-next-line no-secrets/no-secrets
+it('renders with data-workspace-state="ACTIVE_SOLVING" when isActiveSolving=true', () => {
     const root = renderWrapper(true);
     expect(root.getAttribute('data-workspace-state')).toBe('ACTIVE_SOLVING');
   });
 
-  it('renders with data-workspace-state="SESSION_COMPLETE" when isActiveSolving=false', () => {
+  // eslint-disable-next-line no-secrets/no-secrets
+it('renders with data-workspace-state="SESSION_COMPLETE" when isActiveSolving=false', () => {
     const root = renderWrapper(false);
     expect(root.getAttribute('data-workspace-state')).toBe('SESSION_COMPLETE');
   });

@@ -9,7 +9,6 @@ import React, { useEffect, useRef } from 'react';
  */
 
 const WORKSPACE_STATE_ACTIVE = 'ACTIVE_SOLVING' as const;
-const WORKSPACE_STATE_SELECTOR_ACTIVE = `[data-workspace-state="${WORKSPACE_STATE_ACTIVE}"]` as const;
 
 export interface GameRoundWrapperProps {
   children: React.ReactNode;

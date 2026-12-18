@@ -56,7 +56,7 @@ export function createLocalStorageAdapter(): StorageAdapter {
   return {
     name: 'local',
 
-    async getUploadUrl({ familyId, childId, filename, contentType, maxSizeBytes }) {
+    async getUploadUrl({ familyId, childId, filename, contentType, maxSizeBytes: _maxSizeBytes }) {
       const objectKey = `${familyId}/${childId}/${Date.now()}-${filename}`;
       return {
         uploadUrl: `/api/storage/upload/${objectKey}`,
@@ -65,7 +65,7 @@ export function createLocalStorageAdapter(): StorageAdapter {
       };
     },
 
-    async getReadUrl({ familyId, childId, objectKey, ttlSeconds }) {
+    async getReadUrl({ familyId: _familyId, childId: _childId, objectKey, ttlSeconds }) {
       const expiresAt = new Date(Date.now() + ttlSeconds * 1000);
       return {
         readUrl: `/api/storage/read/${objectKey}?expires=${expiresAt.toISOString()}`,
@@ -78,7 +78,7 @@ export function createLocalStorageAdapter(): StorageAdapter {
       console.log(`[local-storage] Would delete: ${objectKey}`);
     },
 
-    async listObjects({ familyId, childId, prefix }) {
+    async listObjects({ familyId: _familyId, childId: _childId, prefix: _prefix }) {
       // In local dev, this would list from filesystem
       return [];
     },

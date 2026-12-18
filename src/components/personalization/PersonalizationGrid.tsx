@@ -773,7 +773,7 @@ function EngagementPreview({ preferences }: { preferences: Preferences }) {
   );
 }
 
-function ActiveSolvingPreview({ preferences }: { preferences: Preferences }) {
+function ActiveSolvingPreview({ preferences: _preferences }: { preferences: Preferences }) {
   return (
     <div style={solvingPreviewContainerStyles}>
       <div style={purityBadgeStyles}>

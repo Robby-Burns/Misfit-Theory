@@ -5,6 +5,7 @@ import { InlineMathSymbolKeypad } from '@/components/homework';
 import { StageIndicator, StageProgress } from './StageIndicator';
 import { VerificationBanner } from './VerificationBanner';
 import { ParallelWorkedExampleCard } from './ParallelWorkedExampleCard';
+import { EconomyHeader } from '../../components/economy';
 
 // Workspace state constants to avoid no-secrets false positives
 const WORKSPACE_STATE_ACTIVE = 'ACTIVE_SOLVING' as const;
@@ -60,6 +61,16 @@ export interface HintMessage {
 }
 
 interface LearningWorkspaceProps {
+  economy?: {
+    points: number;
+    coins: number;
+    streak: {
+      currentStreak: number;
+      longestStreak: number;
+      isPaused: boolean;
+      hasGap: boolean;
+    };
+  };
   session: TutorSession;
   verificationStatus: VerificationStatus;
   verificationFeedback?: string;
@@ -156,6 +167,7 @@ function useDOMPurityEnforcement(isActiveSolving: boolean) {
 }
 
 export function LearningWorkspace({
+  economy,
   session,
   verificationStatus,
   verificationFeedback,
@@ -312,6 +324,15 @@ export function LearningWorkspace({
     >
       {/* Header - minimal, no distractions */}
       <header className="px-4 py-3 border-b sticky top-0 z-10" style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}>
+        {economy && (
+          <div style={{ marginBottom: '8px' }}>
+            <EconomyHeader
+              points={economy.points}
+              coins={economy.coins}
+              streak={economy.streak}
+            />
+          </div>
+        )}
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <StageProgress state={session.state} className="max-w-md hidden md:flex" />

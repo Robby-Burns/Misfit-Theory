@@ -65,7 +65,6 @@ export interface BatchVerificationResponse {
   total_latency_ms: number;
 }
 
-const VERIFIER_SCRIPT_PATH = process.env.VERIFIER_SCRIPT_PATH ?? 'services/verifier/main.py';
 const VERIFIER_TIMEOUT_MS = parseInt(process.env.VERIFIER_TIMEOUT_MS ?? '5000', 10);
 
 function runVerifier(input: VerificationInput | VerificationInput[]): Promise<VerificationResult | VerificationResult[]> {
@@ -108,7 +107,7 @@ function runVerifier(input: VerificationInput | VerificationInput[]): Promise<Ve
       try {
         const result = JSON.parse(stdout.trim());
         resolve(isBatch ? result : result[0]);
-      } catch (e) {
+      } catch {
         reject(new Error(`Failed to parse verifier output: ${stdout}`));
       }
     });

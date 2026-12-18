@@ -193,7 +193,7 @@ interface ThemeProviderProps {
 export function ThemeProvider({
   children,
   initialPreferences,
-  childId,
+  childId: _childId,
   childGrade = 'K',
 }: ThemeProviderProps) {
   const [preferences, setPreferences] = useState<Preferences>(() => {

@@ -163,13 +163,6 @@ function hashString(str: string): number {
   return Math.abs(hash);
 }
 
-function createSeededRng(seed: number) {
-  let state = seed;
-  return () => {
-    state = (state * 1664525 + 1013904223) % 4294967296;
-    return state / 4294967296;
-  };
-}
 
 /**
  * Validates uploaded file magic bytes (SPEC-001 §11, D-017)

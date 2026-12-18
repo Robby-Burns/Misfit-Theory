@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { NextResponse } from 'next/server';
 import { validateGameRound } from '@/lib/content/validator';
-import { gameRoundSchema, type GameRound } from '@/lib/content/schemas';
+import type { GameRound } from '@/lib/content/schemas';
 
 // AI Generation would happen here in production
 // For now, we generate a structured round based on the concept and validate it

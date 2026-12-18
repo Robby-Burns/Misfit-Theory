@@ -100,8 +100,6 @@ export function StageProgress({ state, className = '' }: StageIndicatorProps) {
   ];
 
   const currentIndex = stages.indexOf(state);
-  const isParallel = state === 'PARALLEL_WORKED_EXAMPLE';
-  const isReturn = state === 'RETURN_TO_ORIGINAL';
 
   return (
     <div className={`flex items-center gap-1 ${className}`} role="progressbar" aria-label="Problem solving progress" aria-valuenow={Math.max(0, currentIndex)} aria-valuemin={0} aria-valuemax={stages.length - 1}>
@@ -109,10 +107,6 @@ export function StageProgress({ state, className = '' }: StageIndicatorProps) {
         const isCurrent = index === currentIndex;
         const isPast = index < currentIndex;
         
-        // Special handling for parallel/return detour
-        if (isParallel || isReturn) {
-          const isActivePath = false; // These are detours
-        }
 
         return (
           <React.Fragment key={stage}>

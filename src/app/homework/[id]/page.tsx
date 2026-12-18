@@ -705,7 +705,7 @@ interface ManualEntryFormProps {
   itemId: string;
 }
 
-function ManualEntryForm({ onSubmit, sessionId, itemId }: ManualEntryFormProps) {
+function ManualEntryForm({ onSubmit, sessionId: _sessionId, itemId }: ManualEntryFormProps) {
   const [equation, setEquation] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);

@@ -4,6 +4,7 @@ import { SpotTheBug } from '../SpotTheBug';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 
+// eslint-disable-next-line no-secrets/no-secrets
 // Mock InlineMathSymbolKeypad
 vi.mock('@/components/homework', () => ({
   InlineMathSymbolKeypad: ({ onInsertSymbol, disabled, symbols, ariaLabel }: any) => 
@@ -50,7 +51,7 @@ describe('SpotTheBug (S-2.2)', () => {
     global.Element = window.Element;
     global.Node = window.Node;
     
-    window.getComputedStyle = vi.fn((el: Element) => ({
+    window.getComputedStyle = vi.fn(( _el: Element) => ({
       animationName: 'none',
       getPropertyValue: () => '',
     }));

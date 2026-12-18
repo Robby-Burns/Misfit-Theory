@@ -1,4 +1,3 @@
-import type { TelemetryEventName } from '@/lib/logger';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { getDb } from '@/lib/db/init';
